@@ -1,25 +1,22 @@
-!!! abstract "Local models"
+# 本地模型
 
-    * This guide shows how to set up local models.
-    * You should already be familiar with the [quickstart guide](../quickstart.md).
-    * You should also quickly skim the [global configuration guide](../advanced/global_configuration.md) to understand
-      the global configuration and [yaml configuration files guide](../advanced/yaml_configuration.md).
+!!! abstract "概述"
 
+```
+* 本指南介绍如何设置本地模型。
+* 请先熟悉 [快速入门指南](../quickstart.md)。
+* 同时建议快速浏览 [全局配置指南](../advanced/global_configuration.md) 以了解全局配置，
+  以及 [YAML 配置文件指南](../advanced/yaml_configuration.md)。
+```
 
-!!! tip "Examples"
+## 使用 litellm
 
-    * [Issue #303](https://github.com/SWE-agent/mini-swe-agent/issues/303) has several examples of how to use local models.
-    * We also welcome concrete examples of how to use local models per pull request into this guide.
+目前，所有模型均通过 [`litellm`](https://www.litellm.ai/) 支持。
 
-## Using litellm
+使用本地模型时，通常需要向 `litellm` 调用传递一些额外参数。
+这些参数通过 `model_kwargs` 字典传入，该字典会直接传递给 `litellm.completion`。
 
-Currently, all models are supported via [`litellm`](https://www.litellm.ai/)
-(but if you have specific needs, we're open to add more specific model classes in the [`models`](https://github.com/SWE-agent/mini-swe-agent/tree/main/src/minisweagent/models) submodule).
-
-If you use local models, you most likely need to add some extra keywords to the `litellm` call.
-This is done with the `model_kwargs` dictionary which is directly passed to `litellm.completion`.
-
-In other words, this is how we invoke litellm:
+换句话说，我们调用 litellm 的方式如下：
 
 ```python
 litellm.completion(
@@ -29,15 +26,15 @@ litellm.completion(
 )
 ```
 
-You can set `model_kwargs` in an agent config file like the following one:
+你可以在代理配置文件中设置 `model_kwargs`，例如：
 
-??? note "Default configuration file"
+??? note "默认配置文件"
 
-    ```yaml
-    --8<-- "src/minisweagent/config/mini.yaml"
-    ```
+```yaml
+--8<-- "src/miniitagent/config/mini.yaml"
+```
 
-In the last section, you can add
+在该文件末尾的 `model` 部分，你可以添加如下内容：
 
 ```yaml
 model:
@@ -49,34 +46,38 @@ model:
   ...
 ```
 
-!!! tip "Updating the default `mini` configuration file"
+!!! tip "覆盖默认的 `mini` 配置文件"
 
-    You can set the `MSWEA_MINI_CONFIG_PATH` setting to set path to the default `mini` configuration file.
-    This will allow you to override the default configuration file with your own.
-    See the [global configuration guide](../advanced/global_configuration.md) for more details.
+```
+你可以通过设置 `MITA_MINI_CONFIG_PATH` 指定自定义的默认配置文件路径，
+从而覆盖内置的 `mini.yaml`。
+更多详情请参阅 [全局配置指南](../advanced/global_configuration.md)。
+```
 
-If this is not enough, our model class should be simple to modify:
+如果上述方法仍无法满足需求，我们的模型类设计得非常简洁，易于修改：
 
-??? note "Complete model class"
+??? note "完整的模型类代码"
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/models/litellm_model.py)
-    - [API reference](../reference/models/litellm.md)
+```
+- [API 参考](../reference/models/litellm.md)
 
-    ```python
-    --8<-- "src/minisweagent/models/litellm_model.py"
-    ```
+```python
+--8<-- "src/miniitagent/models/litellm_model.py"
+```
 
-The other part that you most likely need to figure out are costs.
-There are two ways to do this with `litellm`:
+```
+另一个你很可能需要处理的问题是**成本计算**。  
+`litellm` 提供两种方式来解决：
 
-1. You set up a litellm proxy server (which gives you a lot of control over all the LM calls)
-2. You update the model registry (next section)
+1. 搭建一个 **litellm 代理服务器**（可全面控制所有大模型调用）
+2. **更新模型注册表**（见下节）
 
-### Updating the model registry
+### 更新模型注册表
 
-LiteLLM get its cost and model metadata from [this file](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json). You can override or add data from this file if it's outdated or missing your desired model by including a custom registry file.
+LiteLLM 的模型成本和元数据来自 [此文件](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)。  
+如果你所需的模型未包含在内，或数据已过时，可通过自定义注册表文件进行覆盖或补充。
 
-The model registry JSON file should follow LiteLLM's format:
+模型注册表 JSON 文件需遵循 LiteLLM 的格式，例如：
 
 ```json
 {
@@ -97,14 +98,17 @@ The model registry JSON file should follow LiteLLM's format:
 }
 ```
 
-!!! warning "Model names"
+!!! warning "模型名称区分大小写"
 
-    Model names are case sensitive. Please make sure you have an exact match.
+```
+模型名称是大小写敏感的，请确保名称完全匹配。
+```
 
-There are two ways of setting the path to the model registry:
+设置模型注册表路径有两种方式：
 
-1. Set `LITELLM_MODEL_REGISTRY_PATH` (e.g., `mini-extra config set LITELLM_MODEL_REGISTRY_PATH /path/to/model_registry.json`)
-2. Set `litellm_model_registry` in the agent config file
+1. 通过环境变量 `LITELLM_MODEL_REGISTRY_PATH` 设置
+   （例如：`mini-extra config set LITELLM_MODEL_REGISTRY_PATH /path/to/model_registry.json`）
+2. 在代理配置文件中设置 `litellm_model_registry`：
 
 ```yaml
 model:
@@ -113,11 +117,6 @@ model:
 ...
 ```
 
-## Concrete examples
-
-!!! success "Help us fill this section!"
-
-    We welcome concrete examples of how to use local models per pull request into this guide.
-    Please add your example here.
 
 --8<-- "docs/_footer.md"
+

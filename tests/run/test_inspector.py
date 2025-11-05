@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 import typer
 
-from minisweagent.run.inspector import TrajectoryInspector, main
+from miniitagent.run.inspector import TrajectoryInspector, main
 
 
 def get_screen_text(app: TrajectoryInspector) -> str:

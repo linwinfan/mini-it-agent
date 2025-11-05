@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 import pytest
 
-from minisweagent.models.test_models import DeterministicModel
-from minisweagent.run.github_issue import DEFAULT_CONFIG, main
+from miniitagent.models.test_models import DeterministicModel
+from miniitagent.run.github_issue import DEFAULT_CONFIG, main
 
 
 def normalize_outputs(s: str) -> str:

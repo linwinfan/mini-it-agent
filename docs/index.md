@@ -1,155 +1,83 @@
 <div align="center">
-<img src="assets/mini-swe-agent-banner.svg" alt="mini-swe-agent banner" style="height: 7em"/>
 
-<h1 style="margin-bottom: 1ex;">The 100 line AI agent that's actually useful</h1>
-
-<a href="https://join.slack.com/t/swe-bench/shared_invite/zt-36pj9bu5s-o3_yXPZbaH2wVnxnss1EkQ">
-    <img src="https://img.shields.io/badge/Slack-4A154B?style=for-the-badge&logo=slack&logoColor=white" alt="Slack">
-</a>
-<a href="https://github.com/SWE-agent/mini-swe-agent">
-    <img alt="GitHub Release" src="https://img.shields.io/github/v/release/swe-agent/mini-swe-agent?style=for-the-badge&logo=github&label=GitHub&labelColor=black&color=green" alt="GitHub Release">
-</a>
-<a href="https://pypi.org/project/mini-swe-agent/">
-    <img src="https://img.shields.io/pypi/v/mini-swe-agent?style=for-the-badge&logo=python&logoColor=white&labelColor=black&color=deeppink" alt="PyPI - Version">
-</a>
+<h1 style="margin-bottom: 1ex;">仅 100 行代码却真正实用的 AI 智能体</h1>
 
 </div>
 
+`mini` 适合以下人群：
 
-In 2024, [SWE-bench](https://swebench.com) & [SWE-agent](https://swe-agent.com) helped kickstart the coding agent revolution.
+- **研究人员**：希望在 **[基准评测]**、**[微调]** 或强化学习（RL）中避免复杂假设、臃肿设计和意外行为
+- **开发者**：喜欢像脚本一样 **简短、犀利、易读** 的工具
+- **工程师**：需要一个 **极易沙箱化且可随处部署** 的系统
 
-We now ask: **What if the agent was 100x smaller, and still worked nearly as well?**
+以下是其核心特点：
 
-`mini` is for
+- **极致精简**：核心智能体仅 [100 行 Python 代码](/agents/default.py)（加上 [环境](/environments/local.py)、[模型](/models/litellm_model.py) 和 [脚本](/run/hello_world.py)，总计约 200 行）——无任何花哨依赖！
+- **性能强大**：可高效完成几乎计算机的任何操作
+- **便捷易用**：内置 UI，可作为日常运维与开发的瑞士军刀！
+- **部署灵活**：除本地环境外，还支持 **Docker**、**Podman**、**Singularity**、**Apptainer** 等多种运行时
+- **前沿技术**：使用先进技术开发
 
-- **Researchers** who want to **[benchmark](https://swe-bench.com), [fine-tune](https://swesmith.com/) or RL** without assumptions, bloat, or surprises
-- **Developers** who like their tools like their scripts: **short, sharp, and readable**
-- **Engineers** who want something **trivial to sandbox & to deploy anywhere**
+??? note "为何将 mini-SWE-agent 用于研究？"
 
-Here's some details:
+```
+事实上，mini-SWE-agent 具有以下优势：
 
-- **Minimal**: Just [100 lines of python](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/agents/default.py) (+100 total for [env](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/environments/local.py),
-[model](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/models/litellm_model.py), [script](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/run/hello_world.py)) — no fancy dependencies!
-- **Powerful:** Resolves >70% of GitHub issues in the [SWE-bench verified benchmark](https://www.swebench.com/) ([leaderboard](https://swe-bench.com/)).
-- **Convenient:** Comes with UIs that turn this into your daily dev swiss army knife!
-- **Deployable:** In addition to local envs, you can use **docker**, **podman**, **singularity**, **apptainer**, and more
-- **Cutting edge:** Built by the Princeton & Stanford team behind [SWE-bench](https://swebench.com) and [SWE-agent](https://swe-agent.com).
+- **除 Bash 外无任何工具** —— 甚至不使用大模型的工具调用（tool-calling）接口。
+  这意味着它几乎可与任何模型兼容。
+  在沙箱环境中运行时，也无需安装任何额外包——仅需 Bash 即可。
+- **完全线性的历史记录** —— 智能体每一步仅将消息追加到对话历史中。
+  因此，轨迹（trajectory）与传递给大模型的消息完全一致，极利于调试和微调。
+- **通过 `subprocess.run` 执行动作** —— 每个动作完全独立（而非维持一个有状态的 Shell 会话）。
+  这使得在沙箱中执行变得极其简单（只需将 `subprocess.run` 替换为 `docker exec`），并能轻松横向扩展。
+  这一点真的[非常重要](faq.md#why-no-shell-session)，请相信我们。
 
-??? note "Why use mini-SWE-agent for research?"
+正因如此，它成为理想的基线系统，让我们能将注意力聚焦于语言模型本身（而非智能体框架）。
+```
 
-    [SWE-agent](https://swe-agent.com/latest/) jump-started the development of AI agents in 2024. Back then, we placed a lot of emphasis on tools and special interfaces for the agent. However, one year later, a lot of this is not needed at all to build a useful agent!
+??? note "为何将 mini-IT-agent 作为工具使用？"
 
-    In fact, mini-SWE-agent:
+```
+有些智能体是过度拟合的研究产物，有些则是 UI 臃肿的前端怪物。
 
-    - **Does not have any tools other than bash** — it doesn't even use the tool-calling interface of the LMs.
-      This means that you can run it with literally any model.
-      When running in sandboxed environments you also don't need to take care of installing a single package — all it needs is bash.
-    - **Has a completely linear history** — every step of the agent just appends to the messages and that's it.
-      So there's no difference between the trajectory and the messages that you pass on to the LM.
-      Great for debugging & fine-tuning.
-    - **Executes actions with `subprocess.run`** — every action is completely independent (as opposed to keeping a stateful shell session running). This makes it trivial to execute the actions in sandboxes (literally just switch out `subprocess.run` with `docker exec`) and to scale up effortlessly.
-      Seriously, this is [a big deal](faq.md#why-no-shell-session), trust me.
+`mini` 旨在成为一个可轻松修改的工具，而非黑盒。
 
-    This makes it perfect as a baseline system and for a system that puts the language model (rather than the agent scaffold) in the middle of our attention.
-    You can see the result on the [SWE-bench (bash only)](https://www.swebench.com/) leaderboard, that evaluates the performance of different LMs with `mini`.
+- **足够简洁**：一眼就能理解  
+- **足够便捷**：可融入日常开发流程  
+- **足够灵活**：易于扩展  
 
-??? note "Why use mini-SWE-agent as a tool?"
+与其它智能体相比，它极度简化，原因在于：
 
-    Some agents are overfitted research artifacts. Others are UI-heavy frontend monsters.
+- **除 Bash 外无任何工具** —— 不依赖大模型的工具调用接口。
+  无需为智能体可能执行的每个具体操作（如创建 PR）实现自定义工具，而是完全依靠大模型自主利用 Shell 能力。
+  想让它执行特定任务？只需告诉大模型自行解决，无需在智能体中实现。
+- **通过 `subprocess.run` 执行动作** —— 每个动作完全独立。
+  这对智能体的稳定性至关重要。
+- **完全线性的历史记录** —— 每一步仅将消息追加到下一轮提示中。
+  这极大简化了调试过程，并能清晰了解大模型实际接收到的输入。
+```
 
-    `mini` wants to be a hackable tool, not a black box.
+??? note "该用 mini-SWE-agent "
 
-    - **Simple** enough to understand at a glance
-    - **Convenient** enough to use in daily workflows
-    - **Flexible** to extend
+```
+请使用 `mini-swe-agent`，如果你：
 
-    Unlike other agents (including our own [swe-agent](https://swe-agent.com/latest/)), it is radically simpler, because it:
-
-    - **Does not have any tools other than bash** — it doesn't even use the tool-calling interface of the LMs.
-      Instead of implementing custom tools for every specific thing the agent might want to do, the focus is fully on the LM utilizing the shell to its full potential.
-      Want it to do something specific like opening a PR?
-      Just tell the LM to figure it out rather than spending time to implement it in the agent.
-    - **Executes actions with `subprocess.run`** — every action is completely independent (as opposed to keeping a stateful shell session running).
-      This is [a big deal](https://mini-swe-agent.com/latest/faq/#why-no-shell-session) for the stability of the agent, trust me.
-    - **Has a completely linear history** — every step of the agent just appends to the messages that are passed to the LM in the next step and that's it.
-      This is great for debugging and understanding what the LM is prompted with.
-
-??? note "Should I use mini-SWE-agent or swe-agent?"
-
-    You should use `mini-swe-agent` if
-
-    - You want a quick command line tool that works locally
-    - You want an agent with a very simple control flow
-    - You want even faster, simpler & more stable sandboxing & benchmark evaluations
-    - You are doing FT or RL and don't want to overfit to a specific agent scaffold
-
-    You should use `swe-agent` if
-
-    - You need specific tools or want to experiment with different tools
-    - You want to experiment with different history processors
-    - You want very powerful yaml configuration without touching code
-
-    What you get with both
-
-    - Excellent performance on SWE-Bench
-    - A trajectory browser
+- 需要一个能在本地快速运行的命令行工具  
+- 希望智能体控制流极其简单  
+- 追求更快、更简单、更稳定的沙箱化及基准评测  
+- 正在进行微调（FT）或强化学习（RL），且不想过度拟合特定智能体框架  
+- 需要提供智能体轨迹浏览器（trajectory browser）
+```
 
 </details>
+
 <table>
 <tr>
-<td width="50%">
-<a href="usage/mini"><strong>Simple UI</strong></a> (<code>mini</code>)
+<td>
+<a href="advanced/cookbook/"><strong>Python 接口</strong></a>
 </td>
 <td>
-<a href="usage/mini_v"><strong>Visual UI</strong></a> (<code>mini -v</code>)
-</td>
-</tr>
-<tr>
-<td width="50%">
-  <div class="gif-container" data-glightbox-disabled>
-    <img src="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/png/mini.png?raw=true"
-         data-gif="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/mini.gif?raw=true"
-         alt="mini" data-glightbox="false" />
-  </div>
-</td>
-<td>
-  <div class="gif-container" data-glightbox-disabled>
-    <img src="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/png/mini2.png?raw=true"
-         data-gif="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/mini2.gif?raw=true"
-         alt="miniv" data-glightbox="false" />
-  </div>
-</td>
-</tr>
-<tr>
-<td>
-<a href="usage/swebench/"><strong>Batch inference</strong></a>
-</td>
-<td>
-<a href="usage/inspector/"><strong>Trajectory browser</strong></a>
-</td>
-</tr>
-<tr>
-<td>
-<div class="gif-container" data-glightbox-disabled>
-  <img src="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/png/swebench.png?raw=true"
-       data-gif="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/swebench.gif?raw=true"
-       alt="swebench" data-glightbox="false" />
-</div>
-</td>
-<td>
-<div class="gif-container" data-glightbox-disabled>
-  <img src="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/png/inspector.png?raw=true"
-       data-gif="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/inspector.gif?raw=true"
-       alt="inspector" data-glightbox="false" />
-</div>
-</td>
-</tr>
-<tr>
-<td>
-<a href="advanced/cookbook/"><strong>Python bindings</strong></a>
-</td>
-<td>
-<a href="https://mini-swe-agent.com"><strong>More in the docs</strong></a>
+<a href="https://mini-swe-agent.com"><strong>更多文档</strong></a>
 </td>
 </tr>
 <tr>
@@ -158,91 +86,84 @@ Here's some details:
     LitellmModel(model_name=...),
     LocalEnvironment(),
 )
-agent.run("Write a sudoku game")</code></pre>
+agent.run("写一个数独游戏")
+</code></pre>
 </td>
 <td>
 <ul>
-<li><a href="quickstart">Quick start</a></li>
+<li><a href="quickstart">快速入门</a></li>
 <li><a href="usage/mini"><code>mini</code></a></li>
-<li><a href="faq">FAQ</a></li>
-<li><a href="advanced/global_configuration">Global configuration</a></li>
-<li><a href="advanced/yaml_configuration">Yaml configuration</a></li>
+<li><a href="faq">常见问题</a></li>
+<li><a href="advanced/global_configuration">全局配置</a></li>
+<li><a href="advanced/yaml_configuration">YAML 配置</a></li>
 </ul>
 </td>
 </tr>
 </table>
 
-
-## Continue reading:
+## 继续阅读：
 
 <div class="grid cards">
   <a href="quickstart/" class="nav-card-link">
     <div class="nav-card">
       <div class="nav-card-header">
         <span class="material-icons nav-card-icon">launch</span>
-        <span class="nav-card-title">Installation & Quick Start</span>
+        <span class="nav-card-title">安装与快速入门</span>
       </div>
-      <p class="nav-card-description">Get started with mini-SWE-agent</p>
+      <p class="nav-card-description">开始使用 mini-IT-agent</p>
     </div>
   </a>
 
-  <a href="usage/mini/" class="nav-card-link">
+<a href="usage/mini/" class="nav-card-link">
     <div class="nav-card">
       <div class="nav-card-header">
         <span class="material-icons nav-card-icon">flash_on</span>
-        <span class="nav-card-title">Usage: Simple UI</span>
+        <span class="nav-card-title">使用指南：简洁 UI</span>
       </div>
-      <p class="nav-card-description">Learn to use the <code>mini</code> command</p>
+      <p class="nav-card-description">学习使用 <code>mini</code> 命令</p>
     </div>
   </a>
 
-  <a href="usage/mini_v/" class="nav-card-link">
+<a href="usage/mini_v/" class="nav-card-link">
     <div class="nav-card">
       <div class="nav-card-header">
         <span class="material-icons nav-card-icon">visibility</span>
-        <span class="nav-card-title">Usage: Visual UI</span>
+        <span class="nav-card-title">使用指南：可视化 UI</span>
       </div>
-      <p class="nav-card-description">Try the visual interface with <code>mini -v</code></p>
+      <p class="nav-card-description">通过 <code>mini -v</code> 体验可视化界面</p>
     </div>
   </a>
 
-  <a href="faq/" class="nav-card-link">
+<a href="faq/" class="nav-card-link">
     <div class="nav-card">
       <div class="nav-card-header">
         <span class="material-icons nav-card-icon">help</span>
-        <span class="nav-card-title">FAQ</span>
+        <span class="nav-card-title">常见问题</span>
       </div>
-      <p class="nav-card-description">Common questions and answers</p>
+      <p class="nav-card-description">常见问题与解答</p>
     </div>
   </a>
 
-  <a href="advanced/yaml_configuration/" class="nav-card-link">
+<a href="advanced/yaml_configuration/" class="nav-card-link">
     <div class="nav-card">
       <div class="nav-card-header">
         <span class="material-icons nav-card-icon">settings</span>
-        <span class="nav-card-title">Configuration</span>
+        <span class="nav-card-title">配置指南</span>
       </div>
-      <p class="nav-card-description">Setup and customize your agent</p>
+      <p class="nav-card-description">设置并自定义你的智能体</p>
     </div>
   </a>
 
-  <a href="advanced/cookbook/" class="nav-card-link">
+<a href="advanced/cookbook/" class="nav-card-link">
     <div class="nav-card">
       <div class="nav-card-header">
         <span class="material-icons nav-card-icon">fitness_center</span>
-        <span class="nav-card-title">Power up</span>
+        <span class="nav-card-title">进阶用法</span>
       </div>
-      <p class="nav-card-description">Start hacking the agent!</p>
+      <p class="nav-card-description">开始定制你的智能体！</p>
     </div>
   </a>
 </div>
 
-## 📣 New features
-
-Please check the [github release notes](https://github.com/SWE-agent/mini-swe-agent/releases) for the latest updates.
-
-## 📣 Documentation updates
-
-* Jul 27: More notes on [local models](models/local_models.md)
-
 {% include-markdown "_footer.md" %}
+

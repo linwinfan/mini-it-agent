@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from minisweagent.models import get_model
+from miniitagent.models import get_model
 
 
 def _mock_litellm_completion(response_content="Mock response"):
@@ -161,7 +161,7 @@ def test_get_model_non_anthropic_no_cache_control(model_name):
 
 def test_explicit_anthropic_model_class_cache_control():
     """Test that explicitly using AnthropicModel class also applies cache control."""
-    from minisweagent.models.anthropic import AnthropicModel
+    from miniitagent.models.anthropic import AnthropicModel
 
     messages = [
         {"role": "user", "content": "Test message"},

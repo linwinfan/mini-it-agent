@@ -46,7 +46,7 @@ msgstr "您想要做什么？"
 
 #: src/minisweagent/run/mini.py:65
 msgid "Got that, thanks!"
-msgstr "收到，谢谢！"
+msgstr "收到，现在交给我吧！"
 
 #: src/minisweagent/run/mini.py:73
 msgid "Submit task: Esc+Enter | Navigate history: Arrow Up/Down | Search history: Ctrl+R"
@@ -86,7 +86,7 @@ msgstr "永远不要确认与这些正则表达式匹配的操作。"
 
 #: src/minisweagent/agents/interactive.py:25
 msgid "If the agent wants to finish, do we ask for confirmation from user?"
-msgstr "如果代理想要结束，我们是否询问用户确认？"
+msgstr "如果智能体想要结束，我们是否询问用户确认？"
 
 #: src/minisweagent/agents/interactive.py:56
 msgid "mini-swe-agent (step {step}, ${cost:.2f}):"
@@ -250,9 +250,9 @@ msgstr "已提交"
 #: src/minisweagent/agents/interactive.py:156
 #: src/minisweagent/agents/interactive_textual.py:95
 msgid "Agent wants to finish."
-msgstr "代理想要结束。"
+msgstr "网际智能运维助手计划结束任务。"
 
 #: src/minisweagent/agents/interactive.py:157
 #: src/minisweagent/agents/interactive_textual.py:96
 msgid "Type a comment to give it a new task or press enter to quit."
-msgstr "输入评论以分配新任务，或按回车退出。"
+msgstr "你可以输入新任务，或按回车退出。"

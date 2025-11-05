@@ -1,157 +1,82 @@
-<div align="center">
-<a href="https://mini-swe-agent.com/latest/"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/mini-swe-agent-banner.svg" alt="mini-swe-agent banner" style="height: 7em"/></a>
-</div>
+# 仅 100 行代码的 AI 智能体，即可解决大部分IT运维任务
 
-# The 100 line AI agent that solves GitHub issues & more
+`mini` 适合以下人群：
 
-📣 [New blogpost: Randomly switching between GPT-5 and Sonnet 4 boosts performance](https://www.swebench.com/SWE-bench/blog/2025/08/19/mini-roulette/)
+- **研究人员**：希望在**[基准评测](https://swe-bench.com)**、**[微调](https://swesmith.com/)** 或强化学习（RL）中避免复杂假设、臃肿设计和意外行为
+- **开发者**：喜欢像脚本一样**简短、犀利、易读**的工具
+- **工程师**：需要一个**极易沙箱化且可随处部署**的系统
 
-[![Docs](https://img.shields.io/badge/Docs-green?style=for-the-badge&logo=materialformkdocs&logoColor=white)](https://mini-swe-agent.com/latest/)
-[![Slack](https://img.shields.io/badge/Slack-4A154B?style=for-the-badge&logo=slack&logoColor=white)](https://join.slack.com/t/swe-bench/shared_invite/zt-36pj9bu5s-o3_yXPZbaH2wVnxnss1EkQ)
-[![PyPI - Version](https://img.shields.io/pypi/v/mini-swe-agent?style=for-the-badge&logo=python&logoColor=white&labelColor=black&color=deeppink)](https://pypi.org/project/mini-swe-agent/)
+以下是其核心特点：
 
-In 2024, [SWE-bench](https://github.com/swe-bench/SWE-bench) & [SWE-agent](https://github.com/swe-agent/swe-agent) helped kickstart the coding agent revolution.
+- **极致精简**：核心智能体仅 [100 行 Python 代码](/agents/default.py)（加上 [环境](/environments/local.py)、[模型](/models/litellm_model.py) 和 [脚本](/run/hello_world.py)，总计约 200 行）——无任何花哨依赖！
+- **性能强大**：运行极快。
+- **便捷易用**：内置 UI，可作为日常运维与开发的瑞士军刀！
+- **部署灵活**：除本地环境外，还支持 **Docker**、**Podman**、**Singularity**、**Apptainer** 等多种运行时
+- **测试充分**：经充分测试上线
+- **前沿技术**：借鉴先进技术开发而成
+  
+  mini-IT-agent 具有以下优势：
+- **除 Bash 外无任何工具** —— 甚至不使用大模型的工具调用（tool-calling）接口。
+  这意味着它几乎可与**任何模型**兼容。在沙箱环境中运行时，也无需安装任何额外包——仅需 Bash 即可。
+- **完全线性的历史记录** —— 智能体每一步仅将消息追加到对话历史中。
+  因此，轨迹（trajectory）与传递给大模型的消息完全一致，**极利于调试和微调**。
+- **通过 `subprocess.run` 执行动作** —— 每个动作完全独立（而非维持一个有状态的 Shell 会话）。
+  这使得在沙箱中执行变得极其简单（只需将 `subprocess.run` 替换为 `docker exec`），并能轻松横向扩展。
+  这一点真的[非常重要]，请相信我们。
 
-We now ask: **What if SWE-agent was 100x smaller, and still worked nearly as well?**
+正因如此，它成为理想的**基线系统**，让我们能将注意力聚焦于**语言模型本身**（而非智能体框架）。
 
-`mini` is for
+有些智能体是过度拟合的研究产物，有些则是 UI 臃肿的前端怪物。
 
-- **Researchers** who want to **[benchmark](https://swe-bench.com), [fine-tune](https://swesmith.com/) or RL** without assumptions, bloat, or surprises
-- **Developers** who like their tools like their scripts: **short, sharp, and readable**
-- **Engineers** who want something **trivial to sandbox & to deploy anywhere**
+`mini` 旨在成为一个**可轻松修改的工具**，而非黑盒。
 
-Here's some details:
+- **足够简洁**：一眼就能理解
+- **足够便捷**：可融入日常运维开发流程
+- **足够灵活**：易于扩展
 
-- **Minimal**: Just [100 lines of python](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/agents/default.py) (+100 total for [env](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/environments/local.py),
-[model](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/models/litellm_model.py), [script](https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/run/hello_world.py)) — no fancy dependencies!
-- **Powerful:** Resolves >70% of GitHub issues in the [SWE-bench verified benchmark](https://www.swebench.com/) ([leaderboard](https://swe-bench.com/)).
-- **Convenient:** Comes with UIs that turn this into your daily dev swiss army knife!
-- **Deployable:** In addition to local envs, you can use **docker**, **podman**, **singularity**, **apptainer**, and more
-- **Tested:** [![Codecov](https://img.shields.io/codecov/c/github/swe-agent/mini-swe-agent?style=flat-square)](https://codecov.io/gh/SWE-agent/mini-swe-agent)
-- **Cutting edge:** Built by the Princeton & Stanford team behind [SWE-bench](https://swebench.com) and [SWE-agent](https://swe-agent.com).
+与其它智能体相比，它**极度简化**，原因在于：
 
-<details>
+- **除 Bash 外无任何工具** —— 不依赖大模型的工具调用接口。
+  无需为智能体可能执行的每个具体操作（如创建 PR）实现自定义工具，而是**完全依靠大模型自主利用 Shell 能力**。
+  想让它执行特定任务？只需告诉大模型自行解决，无需在智能体中实现。
+- **通过 `subprocess.run` 执行动作** —— 每个动作完全独立。
+  这对智能体的**稳定性至关重要**（
+  
+  为什么“不需要维持一个运行中的 Shell 会话”如此重要？
 
-<summary>More motivation (for research)</summary>
+迄今为止，大多数智能体都维持着一个持续运行的 Shell 会话——智能体发出的每个动作都在这个会话中执行。然而，这样做远非简单：
 
-[SWE-agent](https://swe-agent.com/latest/) jump-started the development of AI agents in 2024. Back then, we placed a lot of emphasis on tools and special interfaces for the agent.
-However, one year later, as LMs have become more capable, a lot of this is not needed at all to build a useful agent!
-In fact, mini-SWE-agent
+- **命令何时结束并不明确**。本质上，你只是把输入“粘贴”到 Shell 会话中并按下回车，但你何时停止读取输出？我们尝试过各种启发式方法（如监控进程 PID、观察 Shell 是否回到提示符等），但全都不可靠且容易出错。而 `mini` 智能体完全不需要这些复杂逻辑！
+- **大模型生成的某些命令可能会直接杀死 Shell 会话**。一旦会话崩溃，后续所有操作都会失败——那该怎么办？
+- **中断正在运行的命令也可能破坏 Shell 本身**，尤其会影响你后续想提取的所有输出内容。
 
-- **Does not have any tools other than bash** — it doesn't even use the tool-calling interface of the LMs.
-  This means that you can run it with literally any model. When running in sandboxed environments you also don't need to take care
-  of installing a single package — all it needs is bash.
-- **Has a completely linear history** — every step of the agent just appends to the messages and that's it.
-  So there's no difference between the trajectory and the messages that you pass on to the LM.
-  Great for debugging & fine-tuning.
-- **Executes actions with `subprocess.run`** — every action is completely independent (as opposed to keeping a stateful shell session running).
-  This makes it trivial to execute the actions in sandboxes (literally just switch out `subprocess.run` with `docker exec`) and to
-  scale up effortlessly. Seriously, this is [a big deal](https://mini-swe-agent.com/latest/faq/#why-no-shell-session), trust me.
+`mini` 的做法完全不同：**它不维持任何运行中的 Shell 会话**。每个动作都作为一个独立的子进程执行（本质上就是调用 `subprocess.run`、`os.system` 或 `docker exec`）。
 
-This makes it perfect as a baseline system and for a system that puts the language model (rather than
-the agent scaffold) in the middle of our attention.
-You can see the result on the [SWE-bench (bash only)](https://www.swebench.com/) leaderboard, that evaluates the performance of different LMs with `mini`.
+这意味着，智能体甚至无法通过 `cd` 切换目录，也无法通过 `export` 设置环境变量。但这其实**完全不是问题**！你只需在每个命令前加上 `cd /path/to/project` 或 `export FOO=bar` 即可。事实上，像 Claude 这样的大模型即使你不特别要求，也会主动这么做。
+）。
 
-</details>
+- **完全线性的历史记录** —— 每一步仅将消息追加到下一轮提示中。
+  这极大简化了调试过程，并能清晰了解大模型实际接收到的输入。
 
-<details>
-<summary>More motivation (as a tool)</summary>
+请使用 `mini-swe-agent`，如果你：
 
-Some agents are overfitted research artifacts. Others are UI-heavy frontend monsters.
-
-`mini` wants to be a hackable tool, not a black box.
-
-- **Simple** enough to understand at a glance
-- **Convenient** enough to use in daily workflows
-- **Flexible** to extend
-
-Unlike other agents (including our own [swe-agent](https://swe-agent.com/latest/)), it is radically simpler, because it:
-
-- **Does not have any tools other than bash** — it doesn't even use the tool-calling interface of the LMs.
-  Instead of implementing custom tools for every specific thing the agent might want to do, the focus is fully on the LM utilizing the shell to its full potential.
-  Want it to do something specific like opening a PR?
-  Just tell the LM to figure it out rather than spending time to implement it in the agent.
-- **Executes actions with `subprocess.run`** — every action is completely independent (as opposed to keeping a stateful shell session running).
-  This is [a big deal](https://mini-swe-agent.com/latest/faq/#why-no-shell-session) for the stability of the agent, trust me.
-- **Has a completely linear history** — every step of the agent just appends to the messages that are passed to the LM in the next step and that's it.
-  This is great for debugging and understanding what the LM is prompted with.
-
-</details>
-
-<details>
-<summary>Should I use SWE-agent or mini-SWE-agent?</summary>
-
-You should use `mini-swe-agent` if
-
-- You want a quick command line tool that works locally
-- You want an agent with a very simple control flow
-- You want even faster, simpler & more stable sandboxing & benchmark evaluations
-- You are doing FT or RL and don't want to overfit to a specific agent scaffold
-
-You should use `swe-agent` if
-
-- You need specific tools or want to experiment with different tools
-- You want to experiment with different history processors
-- You want very powerful yaml configuration without touching code
-
-What you get with both
-
-- Excellent performance on SWE-Bench
-- A trajectory browser
+- 需要一个能在本地快速运行的命令行工具
+- 希望智能体控制流极其简单
+- 追求更快、更简单、更稳定的沙箱化及基准评测
+- 正在进行微调（FT）或强化学习（RL），且不想过度拟合特定智能体框架
 
 </details>
 
 <table>
-<tr>
-<td width="50%">
-<a href="https://mini-swe-agent.com/latest/usage/mini/"><strong>Simple UI</strong></a> (<code>mini</code>)
-</td>
-<td>
-<a href="https://mini-swe-agent.com/latest/usage/mini_v/"><strong>Visual UI</strong></a> (<code>mini -v</code>)
-</td>
-</tr>
-<tr>
-<td width="50%">
 
-  ![mini](https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/mini.gif?raw=true)
-
-</td>
-<td>
-
-  ![miniv](https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/mini2.gif?raw=true)
-
-</td>
-</tr>
 <tr>
   <td>
-    <a href="https://mini-swe-agent.com/latest/usage/swebench/"><strong>Batch inference</strong></a>
+    <a href="https://mini-swe-agent.com/latest/usage/swebench/"><strong>批量推理</strong></a>
   </td>
   <td>
-    <a href="https://mini-swe-agent.com/latest/usage/inspector/"><strong>Trajectory browser</strong></a>
+    <a href="https://mini-swe-agent.com/latest/usage/inspector/"><strong>轨迹浏览器</strong></a>
   </td>
-<tr>
-<tr>
 
-<td>
-
-![swebench](https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/swebench.gif?raw=true)
-
-</td>
-
-<td>
-
-![inspector](https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/inspector.gif?raw=true)
-
-</td>
-
-</tr>
-<td>
-<a href="https://mini-swe-agent.com/latest/advanced/cookbook/"><strong>Python bindings</strong></a>
-</td>
-<td>
-<a href="https://mini-swe-agent.com"><strong>More in the docs</strong></a>
-</td>
-</tr>
 <tr>
 <td>
 
@@ -160,82 +85,44 @@ agent = DefaultAgent(
     LitellmModel(model_name=...),
     LocalEnvironment(),
 )
-agent.run("Write a sudoku game")
+agent.run("写一个数独游戏")
 ```
+
 </td>
 <td>
 
-* [Quick start](https://mini-swe-agent.com/latest/quickstart/)
-* [`mini`](https://mini-swe-agent.com/latest/usage/mini/)
-* [FAQ](https://mini-swe-agent.com/latest/faq/)
-* [Global configuration](https://mini-swe-agent.com/latest/advanced/global_configuration/)
-* [Yaml configuration files](https://mini-swe-agent.com/latest/advanced/yaml_configuration/)
-* [Power up](https://mini-swe-agent.com/latest/advanced/cookbook/)
+* [快速入门](/quickstart/)
+* [`mini`](/usage/mini/) 与 [`mini -v`](/usage/mini_v/)
+* [全局配置](/advanced/global_configuration/)
+* [YAML 配置文件](/advanced/yaml_configuration/)
+* [进阶用法（Cookbook）](/advanced/cookbook/)
+* [常见问题](/faq/)
 
 </td>
 </tr>
 </table>
 
-## Let's get started!
+## 立即开始！
 
-Option 1: Install + run in virtual environment
-
-```bash
-pip install uv && uvx mini-swe-agent [-v]
-# or
-pip install pipx && pipx ensurepath && pipx run mini-swe-agent [-v]
-```
-
-Option 2: Install in current environment
+**选项 1：在虚拟环境中安装并运行**
 
 ```bash
-pip install mini-swe-agent && mini [-v]
+pip install uv && uvx mini-it-agent [-v]
+# 或
+pip install pipx && pipx ensurepath && pipx run mini-it-agent [-v]
 ```
 
-Option 3: Install from source
+**选项 2：在当前环境中安装**
 
 ```bash
-git clone https://github.com/SWE-agent/mini-swe-agent.git
-cd mini-swe-agent
-pip install -e .
-mini [-v]
+pip install mini-it-agent && mini [-v]
+```* [快速入门指南](/quickstart/)
+* [`mini`](/usage/mini/) 与 [`mini -v`](/usage/mini_v/) 详解
+* [全局配置](/advanced/global_configuration/)
+* [YAML 配置文件](/advanced/yaml_configuration/)
+* [进阶用法（Cookbook）](/advanced/cookbook/)
+* [常见问题](/faq/)
 ```
 
-Read more in our [documentation](https://mini-swe-agent.com/latest/):
 
-* [Quick start guide](https://mini-swe-agent.com/latest/quickstart/)
-* More on [`mini`](https://mini-swe-agent.com/latest/usage/mini/) and [`mini -v`](https://mini-swe-agent.com/latest/usage/mini_v/)
-* [Global configuration](https://mini-swe-agent.com/latest/advanced/global_configuration/)
-* [Yaml configuration files](https://mini-swe-agent.com/latest/advanced/yaml_configuration/)
-* [Power up with the cookbook](https://mini-swe-agent.com/latest/advanced/cookbook/)
-* [FAQ](https://mini-swe-agent.com/latest/faq/)
-* [Contribute!](https://mini-swe-agent.com/latest/contributing/)
-
-## Attribution
-
-If you found this work helpful, please consider citing the [SWE-agent paper](https://arxiv.org/abs/2405.15793) in your work:
-
-```bibtex
-@inproceedings{yang2024sweagent,
-  title={{SWE}-agent: Agent-Computer Interfaces Enable Automated Software Engineering},
-  author={John Yang and Carlos E Jimenez and Alexander Wettig and Kilian Lieret and Shunyu Yao and Karthik R Narasimhan and Ofir Press},
-  booktitle={The Thirty-eighth Annual Conference on Neural Information Processing Systems},
-  year={2024},
-  url={https://arxiv.org/abs/2405.15793}
-}
-```
-
-Our other projects:
-
-<div align="center">
-  <a href="https://github.com/SWE-agent/SWE-agent"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/sweagent_logo_text_below.svg" alt="SWE-agent" height="120px"></a>
-   &nbsp;&nbsp;
-  <a href="https://github.com/SWE-agent/SWE-ReX"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/swerex_logo_text_below.svg" alt="SWE-ReX" height="120px"></a>
-   &nbsp;&nbsp;
-  <a href="https://github.com/SWE-bench/SWE-bench"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/swebench_logo_text_below.svg" alt="SWE-bench" height="120px"></a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/SWE-bench/SWE-smith"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/swesmith_logo_text_below.svg" alt="SWE-smith" height="120px"></a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/SWE-bench/sb-cli"><img src="https://github.com/SWE-agent/mini-swe-agent/raw/main/docs/assets/sbcli_logo_text_below.svg" alt="sb-cli" height="120px"></a>
-</div>
 

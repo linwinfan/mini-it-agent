@@ -1,14 +1,14 @@
 import os
 from unittest.mock import patch
 
-from minisweagent.run.extra.config import app, configure_if_first_time, edit, set, setup, unset
+from miniitagent.run.extra.config import app, configure_if_first_time, edit, set, setup, unset
 
 
 class TestConfigSetup:
-    """Test the setup function with various inputs."""
+    """使用各种输入测试 setup 函数。"""
 
     def test_setup_with_all_inputs(self, tmp_path):
-        """Test setup function when user provides all inputs."""
+        """测试用户提供了全部输入时的 setup 函数。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -23,12 +23,12 @@ class TestConfigSetup:
             # Verify the file was created and contains the expected content
             assert config_file.exists()
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
+            assert "MITA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
             assert "ANTHROPIC_API_KEY='sk-test123'" in content
-            assert "MSWEA_CONFIGURED='true'" in content
+            assert "MITA_CONFIGURED='true'" in content
 
     def test_setup_with_model_only(self, tmp_path):
-        """Test setup when user only provides model name."""
+        """测试用户仅提供模型名称时的 setup 函数。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -41,14 +41,14 @@ class TestConfigSetup:
             setup()
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
-            assert "MSWEA_CONFIGURED='true'" in content
+            assert "MITA_MODEL_NAME='gpt-4'" in content
+            assert "MITA_CONFIGURED='true'" in content
             # Should not contain any API key
             assert "ANTHROPIC_API_KEY" not in content
             assert "OPENAI_API_KEY" not in content
 
     def test_setup_with_empty_inputs(self, tmp_path):
-        """Test setup when user provides empty inputs."""
+        """测试用户提供空输入时的 setup 函数。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -62,18 +62,18 @@ class TestConfigSetup:
 
             content = config_file.read_text()
             # Should only have configured flag
-            assert "MSWEA_CONFIGURED='true'" in content
-            assert "MSWEA_MODEL_NAME" not in content
+            assert "MITA_CONFIGURED='true'" in content
+            assert "MITA_MODEL_NAME" not in content
 
     def test_setup_with_existing_env_vars(self, tmp_path):
-        """Test setup when environment variables already exist."""
+        """测试环境变量已存在时的 setup 函数。"""
         config_file = tmp_path / ".env"
 
         with (
             patch("minisweagent.run.extra.config.global_config_file", config_file),
             patch("minisweagent.run.extra.config.prompt") as mock_prompt,
             patch("minisweagent.run.extra.config.console.print"),
-            patch.dict(os.environ, {"MSWEA_MODEL_NAME": "existing-model", "ANTHROPIC_API_KEY": "existing-key"}),
+            patch.dict(os.environ, {"MITA_MODEL_NAME": "existing-model", "ANTHROPIC_API_KEY": "existing-key"}),
         ):
             # When prompted, user accepts defaults (existing values)
             mock_prompt.side_effect = ["existing-model", "ANTHROPIC_API_KEY", "existing-key"]
@@ -81,11 +81,11 @@ class TestConfigSetup:
             setup()
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='existing-model'" in content
+            assert "MITA_MODEL_NAME='existing-model'" in content
             assert "ANTHROPIC_API_KEY='existing-key'" in content
 
     def test_setup_key_name_but_no_value(self, tmp_path):
-        """Test setup when user provides key name but no value."""
+        """测试用户提供了键名但未提供值时的 setup 函数。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -98,31 +98,31 @@ class TestConfigSetup:
             setup()
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
-            assert "MSWEA_CONFIGURED='true'" in content
-            # Should not contain the API key since no value was provided
+            assert "MITA_MODEL_NAME='gpt-4'" in content
+            assert "MITA_CONFIGURED='true'" in content
+            # 由于未提供值，不应包含 API 密钥
             assert "OPENAI_API_KEY" not in content
             mock_print.assert_any_call(
-                "[bold red]API key setup not completed.[/bold red] Totally fine if you have your keys as environment variables."
+                "[bold red]API 密钥设置未完成。[/bold red] 如果您已通过环境变量配置了密钥，这完全没问题。"
             )
 
 
 class TestConfigSet:
-    """Test the set function for setting individual key-value pairs."""
+    """测试用于设置单个键值对的 set 函数。"""
 
     def test_set_with_both_arguments_provided(self, tmp_path):
-        """Test set command when both key and value are provided as arguments."""
+        """测试 set 命令在同时提供了键和值作为参数时的行为。"""
         config_file = tmp_path / ".env"
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            set("MSWEA_MODEL_NAME", "anthropic/claude-sonnet-4-5-20250929")
+            set("MITA_MODEL_NAME", "anthropic/claude-sonnet-4-5-20250929")
 
             assert config_file.exists()
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
+            assert "MITA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
 
     def test_set_with_no_arguments_prompts_for_both(self, tmp_path):
-        """Test set command when no arguments provided - should prompt for both key and value."""
+        """测试 set 命令未提供参数时——应提示输入键和值。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -134,14 +134,14 @@ class TestConfigSet:
             set(None, None)
 
             assert mock_prompt.call_count == 2
-            mock_prompt.assert_any_call("Enter the key to set: ")
-            mock_prompt.assert_any_call("Enter the value for TEST_KEY: ")
+            mock_prompt.assert_any_call("请输入要设置的键：")
+            mock_prompt.assert_any_call("请输入 TEST_KEY 的值：")
 
             content = config_file.read_text()
             assert "TEST_KEY='test_value'" in content
 
     def test_set_with_key_only_prompts_for_value(self, tmp_path):
-        """Test set command when only key is provided - should prompt for value."""
+        """测试 set 命令仅提供键时——应提示输入值。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -152,13 +152,13 @@ class TestConfigSet:
 
             set("PROVIDED_KEY", None)
 
-            mock_prompt.assert_called_once_with("Enter the value for PROVIDED_KEY: ")
+            mock_prompt.assert_called_once_with("请输入 PROVIDED_KEY 的值：")
 
             content = config_file.read_text()
             assert "PROVIDED_KEY='prompted_value'" in content
 
     def test_set_with_value_only_prompts_for_key(self, tmp_path):
-        """Test set command when only value is provided - should prompt for key."""
+        """测试 set 命令仅提供值时——应提示输入键。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -169,24 +169,24 @@ class TestConfigSet:
 
             set(None, "PROVIDED_VALUE")
 
-            mock_prompt.assert_called_once_with("Enter the key to set: ")
+            mock_prompt.assert_called_once_with("请输入要设置的键：")
 
             content = config_file.read_text()
             assert "prompted_key='PROVIDED_VALUE'" in content
 
     def test_set_key_value(self, tmp_path):
-        """Test setting a key-value pair (legacy test for compatibility)."""
+        """测试设置键值对（用于兼容性的遗留测试）。"""
         config_file = tmp_path / ".env"
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            set("MSWEA_MODEL_NAME", "anthropic/claude-sonnet-4-5-20250929")
+            set("MITA_MODEL_NAME", "anthropic/claude-sonnet-4-5-20250929")
 
             assert config_file.exists()
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
+            assert "MITA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
 
     def test_set_api_key(self, tmp_path):
-        """Test setting an API key."""
+        """测试设置 API 密钥。"""
         config_file = tmp_path / ".env"
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
@@ -196,35 +196,35 @@ class TestConfigSet:
             assert "ANTHROPIC_API_KEY='sk-anthropic-test-key'" in content
 
     def test_set_multiple_keys(self, tmp_path):
-        """Test setting multiple keys in sequence."""
+        """测试连续设置多个键。"""
         config_file = tmp_path / ".env"
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            set("MSWEA_MODEL_NAME", "gpt-4")
+            set("MITA_MODEL_NAME", "gpt-4")
             set("OPENAI_API_KEY", "sk-openai-test")
-            set("MSWEA_GLOBAL_COST_LIMIT", "10.00")
+            set("MITA_GLOBAL_COST_LIMIT", "10.00")
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
+            assert "MITA_MODEL_NAME='gpt-4'" in content
             assert "OPENAI_API_KEY='sk-openai-test'" in content
-            assert "MSWEA_GLOBAL_COST_LIMIT='10.00'" in content
+            assert "MITA_GLOBAL_COST_LIMIT='10.00'" in content
 
     def test_set_overwrites_existing_key(self, tmp_path):
-        """Test that setting a key overwrites existing value."""
+        """测试设置键时会覆盖已有值。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME=old-model\nOTHER_KEY=other-value\n")
+        config_file.write_text("MITA_MODEL_NAME=old-model\nOTHER_KEY=other-value\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            set("MSWEA_MODEL_NAME", "new-model")
+            set("MITA_MODEL_NAME", "new-model")
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME='new-model'" in content
+            assert "MITA_MODEL_NAME='new-model'" in content
             assert "old-model" not in content
-            # Other keys should remain unchanged
+            # 其他键应保持不变
             assert "OTHER_KEY=other-value" in content
 
     def test_set_with_empty_strings_via_prompt(self, tmp_path):
-        """Test set command when prompted values are empty strings."""
+        """测试通过提示输入空字符串的情况。"""
         config_file = tmp_path / ".env"
 
         with (
@@ -240,23 +240,23 @@ class TestConfigSet:
 
 
 class TestConfigUnset:
-    """Test the unset function for removing key-value pairs."""
+    """测试用于移除键值对的 unset 函数。"""
 
     def test_unset_with_argument_provided(self, tmp_path):
-        """Test unset command when key is provided as argument."""
+        """测试 unset 命令在提供了键作为参数时的行为。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME='gpt-4'\nOPENAI_API_KEY='sk-test123'\n")
+        config_file.write_text("MITA_MODEL_NAME='gpt-4'\nOPENAI_API_KEY='sk-test123'\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            unset("MSWEA_MODEL_NAME")
+            unset("MITA_MODEL_NAME")
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME" not in content
-            # Other keys should remain
+            assert "MITA_MODEL_NAME" not in content
+            # 其他键应保留
             assert "OPENAI_API_KEY='sk-test123'" in content
 
     def test_unset_with_no_argument_prompts_for_key(self, tmp_path):
-        """Test unset command when no argument provided - should prompt for key."""
+        """测试 unset 命令未提供参数时——应提示输入键。"""
         config_file = tmp_path / ".env"
         config_file.write_text("TEST_KEY='test_value'\nOTHER_KEY='other_value'\n")
 
@@ -268,124 +268,124 @@ class TestConfigUnset:
 
             unset(None)
 
-            mock_prompt.assert_called_once_with("Enter the key to unset: ")
+            mock_prompt.assert_called_once_with("请输入要删除的键：")
 
             content = config_file.read_text()
             assert "TEST_KEY" not in content
             assert "OTHER_KEY='other_value'" in content
 
     def test_unset_existing_key(self, tmp_path):
-        """Test unsetting an existing key (legacy test for compatibility)."""
+        """测试删除已存在的键（用于兼容性的遗留测试）。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME='gpt-4'\nOPENAI_API_KEY='sk-test123'\n")
+        config_file.write_text("MITA_MODEL_NAME='gpt-4'\nOPENAI_API_KEY='sk-test123'\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            unset("MSWEA_MODEL_NAME")
+            unset("MITA_MODEL_NAME")
 
             content = config_file.read_text()
-            assert "MSWEA_MODEL_NAME" not in content
-            # Other keys should remain
+            assert "MITA_MODEL_NAME" not in content
+            # 其他键应保留
             assert "OPENAI_API_KEY='sk-test123'" in content
 
     def test_unset_nonexistent_key(self, tmp_path):
-        """Test unsetting a key that doesn't exist (should not error)."""
+        """测试删除不存在的键（不应报错）。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME='gpt-4'\n")
+        config_file.write_text("MITA_MODEL_NAME='gpt-4'\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            # Should not raise an exception
+            # 不应抛出异常
             unset("NONEXISTENT_KEY")
 
             content = config_file.read_text()
-            # Original content should remain unchanged
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
+            # 原内容应保持不变
+            assert "MITA_MODEL_NAME='gpt-4'" in content
 
     def test_unset_from_empty_file(self, tmp_path):
-        """Test unsetting from an empty file."""
+        """测试从空文件中删除键。"""
         config_file = tmp_path / ".env"
         config_file.write_text("")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            # Should not raise an exception
+            # 不应抛出异常
             unset("ANY_KEY")
 
-            # File should remain empty
+            # 文件应仍为空
             content = config_file.read_text()
             assert content == ""
 
     def test_unset_from_file_with_multiple_keys(self, tmp_path):
-        """Test unsetting one key from a file with multiple keys."""
+        """测试从含多个键的文件中删除一个键。"""
         config_file = tmp_path / ".env"
         config_file.write_text(
-            "MSWEA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'\n"
+            "MITA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'\n"
             "ANTHROPIC_API_KEY='sk-anthropic-key'\n"
             "OPENAI_API_KEY='sk-openai-key'\n"
-            "MSWEA_CONFIGURED='true'\n"
+            "MITA_CONFIGURED='true'\n"
         )
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
             unset("ANTHROPIC_API_KEY")
 
             content = config_file.read_text()
-            # Target key should be removed
+            # 目标键应被移除
             assert "ANTHROPIC_API_KEY" not in content
-            # Other keys should remain
-            assert "MSWEA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
+            # 其他键应保留
+            assert "MITA_MODEL_NAME='anthropic/claude-sonnet-4-5-20250929'" in content
             assert "OPENAI_API_KEY='sk-openai-key'" in content
-            assert "MSWEA_CONFIGURED='true'" in content
+            assert "MITA_CONFIGURED='true'" in content
 
     def test_unset_api_key_scenario(self, tmp_path):
-        """Test unsetting an API key specifically."""
+        """测试专门删除 API 密钥的场景。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME='gpt-4'\nOPENAI_API_KEY='sk-old-key'\nMSWEA_CONFIGURED='true'\n")
+        config_file.write_text("MITA_MODEL_NAME='gpt-4'\nOPENAI_API_KEY='sk-old-key'\nMITA_CONFIGURED='true'\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
             unset("OPENAI_API_KEY")
 
             content = config_file.read_text()
-            # API key should be completely removed
+            # API 密钥应被完全移除
             assert "OPENAI_API_KEY" not in content
             assert "sk-old-key" not in content
-            # Other config should remain
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
-            assert "MSWEA_CONFIGURED='true'" in content
+            # 其他配置应保留
+            assert "MITA_MODEL_NAME='gpt-4'" in content
+            assert "MITA_CONFIGURED='true'" in content
 
     def test_unset_configured_flag(self, tmp_path):
-        """Test unsetting the configured flag."""
+        """测试删除配置完成标志。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME='gpt-4'\nMSWEA_CONFIGURED='true'\n")
+        config_file.write_text("MITA_MODEL_NAME='gpt-4'\nMITA_CONFIGURED='true'\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            unset("MSWEA_CONFIGURED")
+            unset("MITA_CONFIGURED")
 
             content = config_file.read_text()
-            # Configured flag should be removed
-            assert "MSWEA_CONFIGURED" not in content
-            # Model should remain
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
+            # 配置标志应被移除
+            assert "MITA_CONFIGURED" not in content
+            # 模型配置应保留
+            assert "MITA_MODEL_NAME='gpt-4'" in content
 
 
 class TestConfigEdit:
-    """Test the edit function."""
+    """测试 edit 函数。"""
 
     def test_edit_with_default_editor(self, tmp_path):
-        """Test edit function with default editor (nano)."""
+        """测试使用默认编辑器（nano）的 edit 函数。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME=test")
+        config_file.write_text("MITA_MODEL_NAME=test")
 
         with (
             patch("minisweagent.run.extra.config.global_config_file", config_file),
             patch("subprocess.run") as mock_run,
-            patch.dict(os.environ, {}, clear=True),  # Clear EDITOR env var
+            patch.dict(os.environ, {}, clear=True),  # 清空 EDITOR 环境变量
         ):
             edit()
 
             mock_run.assert_called_once_with(["nano", config_file])
 
     def test_edit_with_custom_editor(self, tmp_path):
-        """Test edit function with custom editor."""
+        """测试使用自定义编辑器的 edit 函数。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("MSWEA_MODEL_NAME=test")
+        config_file.write_text("MITA_MODEL_NAME=test")
 
         with (
             patch("minisweagent.run.extra.config.global_config_file", config_file),
@@ -398,17 +398,17 @@ class TestConfigEdit:
 
 
 class TestConfigureIfFirstTime:
-    """Test the configure_if_first_time function."""
+    """测试 configure_if_first_time 函数。"""
 
     def test_configure_when_not_configured(self, tmp_path):
-        """Test that setup is called when MSWEA_CONFIGURED is not set."""
+        """测试当 MITA_CONFIGURED 未设置时，应调用 setup。"""
         config_file = tmp_path / ".env"
 
         with (
             patch("minisweagent.run.extra.config.global_config_file", config_file),
             patch("minisweagent.run.extra.config.setup") as mock_setup,
             patch("minisweagent.run.extra.config.console.print") as mock_print,
-            patch.dict(os.environ, {}, clear=True),  # Clear MSWEA_CONFIGURED
+            patch.dict(os.environ, {}, clear=True),  # 清空 MITA_CONFIGURED
         ):
             configure_if_first_time()
 
@@ -416,10 +416,10 @@ class TestConfigureIfFirstTime:
             mock_print.assert_called()
 
     def test_skip_configure_when_already_configured(self, tmp_path):
-        """Test that setup is not called when MSWEA_CONFIGURED is set."""
+        """测试当 MITA_CONFIGURED 已设置时，不应调用 setup。"""
         with (
             patch("minisweagent.run.extra.config.setup") as mock_setup,
-            patch.dict(os.environ, {"MSWEA_CONFIGURED": "true"}),
+            patch.dict(os.environ, {"MITA_CONFIGURED": "true"}),
         ):
             configure_if_first_time()
 
@@ -427,46 +427,46 @@ class TestConfigureIfFirstTime:
 
 
 class TestTyperAppIntegration:
-    """Test the Typer app commands directly."""
+    """测试 Typer 应用命令的直接集成。"""
 
     def test_set_command_via_typer(self, tmp_path):
-        """Test the set command through the Typer app."""
+        """通过 Typer 应用测试 set 命令。"""
         config_file = tmp_path / ".env"
 
         with (
             patch("minisweagent.run.extra.config.global_config_file", config_file),
             patch("typer.Option") as mock_option,
         ):
-            # Mock the typer Option to return our test values
+            # 模拟 typer Option 返回测试值
             mock_option.side_effect = (
                 lambda default, **kwargs: "OPENAI_API_KEY" if "key" in str(kwargs) else "sk-test-key"
             )
 
-            # Call the set function directly (as the app would)
+            # 直接调用 set 函数（模拟应用调用方式）
             set("OPENAI_API_KEY", "sk-test-key")
 
             content = config_file.read_text()
             assert "OPENAI_API_KEY='sk-test-key'" in content
 
     def test_unset_command_via_typer(self, tmp_path):
-        """Test the unset command through the Typer app."""
+        """通过 Typer 应用测试 unset 命令。"""
         config_file = tmp_path / ".env"
-        config_file.write_text("OPENAI_API_KEY='sk-test-key'\nMSWEA_MODEL_NAME='gpt-4'\n")
+        config_file.write_text("OPENAI_API_KEY='sk-test-key'\nMITA_MODEL_NAME='gpt-4'\n")
 
         with patch("minisweagent.run.extra.config.global_config_file", config_file):
-            # Call the unset function directly (as the app would)
+            # 直接调用 unset 函数（模拟应用调用方式）
             unset("OPENAI_API_KEY")
 
             content = config_file.read_text()
             assert "OPENAI_API_KEY" not in content
-            assert "MSWEA_MODEL_NAME='gpt-4'" in content
+            assert "MITA_MODEL_NAME='gpt-4'" in content
 
     def test_app_help_contains_config_file_path(self):
-        """Test that the app help string includes the config file path."""
+        """测试应用帮助文本中是否包含配置文件路径。"""
         help_text = app.info.help
         assert help_text is not None
         assert "global_config_file" in help_text or ".env" in help_text
 
     def test_app_no_args_is_help(self):
-        """Test that the app shows help when no arguments provided."""
+        """测试应用在未提供参数时是否显示帮助。"""
         assert app.info.no_args_is_help is True

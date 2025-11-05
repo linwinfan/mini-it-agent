@@ -1,112 +1,113 @@
 # `mini -v`
 
-!!! abstract "Overview"
+!!! abstract "概述"
 
-    * `mini -v` is a pager-style interactive command line interface for using mini-SWE-agent in the local requirement (as opposed for workflows that require sandboxing or large scale batch processing).
-    * Compared to [`mini`](mini.md), `mini -v` offers a more advanced UI based on [Textual](https://textual.textualize.io/).
-
-!!! tip "Feedback wanted!"
-    Give feedback on the `mini` and `mini -v` interfaces at [this github issue](https://github.com/swe-agent/mini-swe-agent/issues/161)
-    or in our [Slack channel](https://join.slack.com/t/swe-bench/shared_invite/zt-36pj9bu5s-o3_yXPZbaH2wVnxnss1EkQ).
-
-
-<figure markdown="span">
-  <div class="gif-container gif-container-styled" data-glightbox-disabled>
-    <img src="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/png/mini2.png?raw=true"
-         data-gif="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/mini2.gif?raw=true"
-         alt="miniv" data-glightbox="false" width="600" />
-  </div>
-</figure>
-
-## Command line options
-
-Invocation
-
-```bash
-mini -v [other options]
+```
+* `mini -v` 是一个基于分页器（pager-style）的交互式命令行界面，用于在本地环境中使用 mini-IT-agent（适用于不需要沙箱隔离或大规模批处理的工作流）。
+* 与 [`mini`](mini.md) 相比，`mini -v` 提供了基于 [Textual](https://textual.textualize.io/) 的更高级用户界面。
 ```
 
-!!! tip "Default visual mode"
+## 命令行选项
 
-    If you want to use the visual mode by default, you can set the `MSWEA_VISUAL_MODE_DEFAULT` environment variable to `true`
-    (`mini-extra config set MSWEA_VISUAL_MODE_DEFAULT true`).
+调用方式：
 
-Useful switches:
+```bash
+mini -v [其他选项]
+```
 
-- `-h`/`--help`: Show help
-- `-t`/`--task`: Specify a task to run (else you will be prompted)
-- `-c`/`--config`: Specify a config file to use, else we will use [`mini.yaml`](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/mini.yaml) or the config `MSWEA_MINI_CONFIG_PATH` environment variable (see [global configuration](../advanced/global_configuration.md))
-  It's enough to specify the name of the config file, e.g., `-c mini.yaml` (see [global configuration](../advanced/global_configuration.md) for how it is resolved).
-- `-m`/`--model`: Specify a model to use, else we will use the model `MSWEA_MODEL_NAME` environment variable (see [global configuration](../advanced/global_configuration.md))
-- `-y`/`--yolo`: Start in `yolo` mode (see below)
+!!! tip "默认启用可视化模式"
 
-## Key bindings
+```
+如果你想默认使用可视化模式，可将环境变量 `MITA_VISUAL_MODE_DEFAULT` 设为 `true`：
+（例如：`mini-extra config set MITA_VISUAL_MODE_DEFAULT true`）
+```
 
-!!! tip "Focused input fields"
+常用参数：
 
-    Whenever you are prompted to enter text, the input field will be focused.
-    You can use `Tab` or `Esc` to switch between the input field controls and the general controls below.
+- `-h` / `--help`：显示帮助信息
+- `-t` / `--task`：指定要运行的任务（否则会提示输入）
+- `-c` / `--config`：指定配置文件；若未指定，则使用默认的 [`mini.yaml`] 或由环境变量 `MITA_MINI_CONFIG_PATH` 指定的文件（详见 [全局配置](../advanced/global_configuration.md)）。
+  只需提供配置文件名即可，例如 `-c mini.yaml`（解析逻辑见 [全局配置](../advanced/global_configuration.md)）。
+- `-m` / `--model`：指定使用的模型；若未指定，则使用环境变量 `MITA_MODEL_NAME` 中定义的模型（详见 [全局配置](../advanced/global_configuration.md)）。
+- `-y` / `--yolo`：以 `yolo` 模式启动（见下文）
 
-- `f1` or `?`: Show keybinding help
-- `q` (or `ctrl+q`): Quit the agent
-- `c`: Switch to `confirm` mode
-- `y` (or `ctrl+y`): Switch to `yolo` mode
-- `h` or `LEFT`: Go to previous step of the agent
-- `l` or `RIGHT`: Go to next step of the agent
-- `0`: Go to first step of the agent
-- `$`: Go to last step of the agent
-- `j` or `DOWN`: Scroll down
-- `k` or `UP`: Scroll up
+## 快捷键
 
-## Modes of operation
+!!! tip "聚焦输入框"
 
-`mini -v` provides two different modes of operation
+```
+当你需要输入文本时，输入框会自动获得焦点。
+你可以按 `Tab` 或 `Esc` 在输入框控件和下方的全局控件之间切换。
+```
 
-- `confirm` (`c`): The LM proposes an action and the user is prompted to confirm (press Enter)) or reject (enter a rejection message))
-- `yolo` (`y`): The action from the LM is executed immediately without confirmation
-- `human` (`u`): The user is prompted to enter a command directly
+- `F1` 或 `?`：显示快捷键帮助
+- `q`（或 `Ctrl+Q`）：退出代理
+- `c`：切换到 `confirm`（确认）模式
+- `y`（或 `Ctrl+Y`）：切换到 `yolo`（自由执行）模式
+- `h` 或 `←`（左箭头）：回到代理的上一步
+- `l` 或 `→`（右箭头）：前进到代理的下一步
+- `0`：跳转到第一步
+- `$`：跳转到最后一步
+- `j` 或 `↓`（下箭头）：向下滚动
+- `k` 或 `↑`（上箭头）：向上滚动
 
-You can switch between the modes at any time by pressing the `c`, `y`, or `u` keys.
+## 运行模式
 
-`mini -v` starts in `confirm` mode by default. To start in `yolo` mode, you can add `-y`/`--yolo` to the command line.
+`mini -v` 提供以下三种操作模式：
 
-### FAQ
+- **`confirm`（确认模式，快捷键：`c`）**：
+  大语言模型（LM）提出一个动作，用户需按 Enter 确认执行，或输入拒绝理由取消。
+- **`yolo`（自由模式，快捷键：`y`）**：
+  LM 提出的动作将**立即执行，无需确认**。
+- **`human`（人工接管模式，快捷键：`u`）**：
+  用户被提示直接输入并执行命令。
 
-> How can I select/copy text on the screen?
+你可以在任何时候按下 `c`、`y` 或 `u` 键在模式之间切换。
 
-Hold down the `Alt`/`Option` key and use the mouse to select the text.
+`mini -v` 默认以 `confirm` 模式启动。若想直接进入 `yolo` 模式，可在命令行添加 `-y` 或 `--yolo` 参数。
 
-## Miscellaneous tips
+### 常见问题（FAQ）
 
-- `mini` saves the full history of your last run to your global config directory.
-  The path to the directory is printed when you start `mini`.
+> 如何在屏幕上选择/复制文本？
 
-## Implementation
+按住 `Alt`（macOS 上为 `Option`）键，然后用鼠标选择文本即可。
 
-??? note "Default config"
+## 其他提示
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/mini.yaml)
+- `mini` 会将你**上一次运行的完整历史记录**保存到全局配置目录中。
+  启动 `mini` 时会打印该目录的路径。
 
-    ```yaml
-    --8<-- "src/minisweagent/config/mini.yaml"
-    ```
+## 实现细节
 
-??? note "Run script"
+??? note "默认配置"
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/run/mini.py)
-    - [API reference](../reference/run/mini.md)
+```yaml
+--8<-- "src/minisweagent/config/mini.yaml"
+```
 
-    ```python
-    --8<-- "src/minisweagent/run/mini.py"
-    ```
+```
+??? note "运行脚本"
+```
 
-??? note "Agent class"
+- [API 参考](../reference/run/mini.md)
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/agents/interactive.py)
-    - [API reference](../reference/agents/interactive.md)
+```python
+--8<-- "src/minisweagent/run/mini.py"
 
-    ```python
-    --8<-- "src/minisweagent/agents/interactive.py"
-    ```
+```
 
+```
+
+??? note "代理类"
+
+```
+- [API 参考](../reference/agents/interactive.md)
+
+```python
+--8<-- "src/minisweagent/agents/interactive.py"
+```
+
+```
 {% include-markdown "../_footer.md" %}
+```
+

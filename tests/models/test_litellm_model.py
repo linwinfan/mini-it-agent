@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import litellm
 import pytest
 
-from minisweagent.models.litellm_model import LitellmModel
+from miniitagent.models.litellm_model import LitellmModel
 
 
 def test_authentication_error_enhanced_message():

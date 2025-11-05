@@ -1,148 +1,156 @@
-# Global configuration
+# 全局配置
 
-!!! abstract "Configuring mini"
+!!! abstract "配置 mini"
 
-    * This guide shows how to configure the `mini` agent's global settings (API keys, default model, etc.).
-      Basically anything that is set as environment variables or similar.
-    * You should already be familiar with the [quickstart guide](../quickstart.md).
-    * For more agent specific settings, see the [yaml configuration file guide](yaml_configuration.md).
+```
+* 本指南介绍如何配置 `mini` 智能体的全局设置（如 API 密钥、默认模型等），
+  即所有通过环境变量等方式设置的内容。
+* 请确保你已熟悉 [快速入门指南](../quickstart.md)。
+* 如需了解智能体特定的配置项，请参阅 [YAML 配置文件指南](yaml_configuration.md)。
+```
 
-!!! tip "Setting up models"
+!!! tip "模型设置"
 
-    Setting up models is also covered in the [quickstart guide](../quickstart.md).
+```
+模型设置也已在 [快速入门指南](../quickstart.md) 中涵盖。
+```
 
-## Setting global configuration
+## 设置全局配置
 
-All global configuration can be either set as environment variables, or in the `.env` file (the exact location is printed when you run `mini`).
-Environment variables take precedence over variables set in the `.env` file.
+所有全局配置既可以通过环境变量设置，也可以写入 `.env` 文件（运行 `mini` 时会打印该文件的确切路径）。
+环境变量的优先级高于 `.env` 文件中的设置。
 
-We provide several helper functions to update the global configuration.
+我们提供了一些辅助命令来更新全局配置。
 
-For example, to set the default model and API keys, you can run:
+例如，要设置默认模型和 API 密钥，可以运行：
 
 ```bash
 mini-extra config setup
 ```
 
-or to update specific settings:
+或更新特定配置项：
 
-```
+```bash
 mini-extra config set KEY VALUE
-# e.g.,
-mini-extra config set MSWEA_MODEL_NAME "anthropic/claude-sonnet-4-5-20250929"
-mini-extra config set MSWEA_MODEL_API_KEY "sk-..."
+# 例如：
+mini-extra config set MITA_MODEL_NAME "openai/Qwen3-Coder"
+mini-extra config set MITA_MODEL_API_KEY "sk-..."
 ```
 
-or to unset a key:
+也可以取消某个配置项：
 
 ```bash
 mini-extra config unset KEY
-# e.g.,
-mini-extra config unset MSWEA_MODEL_API_KEY
+# 例如：
+mini-extra config unset MITA_MODEL_API_KEY
 ```
 
-You can also edit the `.env` file directly and we provide a helper function for that:
+你还可以直接编辑 `.env` 文件，我们为此提供了快捷命令：
 
 ```bash
 mini-extra config edit
 ```
 
-To set environment variables (recommended for temporary experimentation or API keys):
+如需临时设置环境变量（推荐用于临时实验或 API 密钥）：
 
 ```bash
 export KEY="value"
-# windows:
+# Windows 系统：
 setx KEY "value"
 ```
 
-## Models and keys
+## 模型与密钥
 
-!!! tip "See also"
+!!! tip "另请参阅"
 
-    Read the [quickstart guide](../quickstart.md) first—it already covers most of this.
-
-```bash
-# Default model name
-# (default: not set)
-MSWEA_MODEL_NAME="anthropic/claude-sonnet-4-5-20250929"
-
-# Default API key
-# (default: not set)
-MSWEA_MODEL_API_KEY="sk-..."
+```
+请先阅读 [快速入门指南](../quickstart.md)——其中已涵盖大部分内容。
 ```
 
-To register extra models to litellm (see [local models](../models/local_models.md) for more details), you can either specify the path in the agent file, or set
+```bash
+# 默认模型名称
+#（默认：未设置）
+MITA_MODEL_NAME="openai/Qwen3-Coder"
+
+# 默认 API 密钥
+#（默认：未设置）
+MITA_MODEL_API_KEY="sk-..."
+```
+
+如需为 litellm 注册额外的模型（详见 [本地模型文档](../models/local_models.md)），
+你可以在智能体代码中指定路径，或者设置以下环境变量：
 
 ```bash
 LITELLM_MODEL_REGISTRY_PATH="/path/to/your/model/registry.json"
 ```
 
-Global cost limits:
+全局费用限制：
 
 ```bash
-# Global limit on number of model calls (0 = no limit)
-# (default: 0)
-MSWEA_GLOBAL_CALL_LIMIT="100"
+# 模型调用次数的全局上限（0 表示无限制）
+#（默认：0）
+MITA_GLOBAL_CALL_LIMIT="100"
 
-# Global cost limit in dollars (0 = no limit)
-# (default: 0)
-MSWEA_GLOBAL_COST_LIMIT="10.00"
+# 全局费用上限（以美元计，0 表示无限制）
+#（默认：0）
+MITA_GLOBAL_COST_LIMIT="10.00"
 
-# Number of retry attempts for model API calls
-# (default: 10)
-MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT="10"
+# 模型 API 调用失败时的最大重试次数
+#（默认：10）
+MITA_MODEL_RETRY_STOP_AFTER_ATTEMPT="10"
 ```
 
-## Default config files
+## 默认配置文件路径
 
 ```bash
-# Set a custom directory for agent config files in addition to the builtin ones
-# This allows to specify them by names
-MSWEA_CONFIG_DIR="/path/to/your/own/config/dir"
+# 除内置配置目录外，额外指定一个智能体的配置文件目录
+# 这样就可以通过名称引用自定义配置
+MITA_CONFIG_DIR="/path/to/your/own/config/dir"
 
-# Config path for mini run script
-# (default: package_dir / "config" / "mini.yaml")
-MSWEA_MINI_CONFIG_PATH="/path/to/your/own/config"
+# mini 运行脚本使用的配置路径
+#（默认：package_dir / "config" / "mini.yaml"）
+MITA_MINI_CONFIG_PATH="/path/to/your/own/config"
 
-# Config path for GitHub issue script
-# (default: package_dir / "config" / "github_issue.yaml")
-MSWEA_GITHUB_CONFIG_PATH="/path/to/your/github/config.yaml"
+# GitHub issue 脚本使用的配置路径
+#（默认：package_dir / "config" / "github_issue.yaml"）
+MITA_GITHUB_CONFIG_PATH="/path/to/your/github/config.yaml"
 
-# Custom style path for trajectory inspector
-# (default: package_dir / "config" / "mini.tcss")
-MSWEA_INSPECTOR_STYLE_PATH="/path/to/your/inspector/style.tcss"
+# 轨迹查看器（trajectory inspector）的自定义样式文件路径
+#（默认：package_dir / "config" / "mini.tcss"）
+MITA_INSPECTOR_STYLE_PATH="/path/to/your/inspector/style.tcss"
 
-# Custom style path for mini textual interface
-# (default: package_dir / "config" / "mini.tcss")
-MSWEA_MINI_STYLE_PATH="/path/to/your/mini/style.tcss"
+# mini 文本界面的自定义样式文件路径
+#（默认：package_dir / "config" / "mini.tcss"）
+MITA_MINI_STYLE_PATH="/path/to/your/mini/style.tcss"
 ```
 
-### Settings for environments
+### 环境相关设置
 
 ```bash
-# Path/name to the singularity/apptainer executable
-# (default: "singularity")
-MSWEA_SINGULARITY_EXECUTABLE="singularity"
+# Singularity/Apptainer 可执行文件的路径或名称
+#（默认："singularity"）
+MITA_SINGULARITY_EXECUTABLE="singularity"
 
-# Path/name to the docker executable
-# (default: "docker")
-MSWEA_DOCKER_EXECUTABLE="docker"
+# Docker 可执行文件的路径或名称
+#（默认："docker"）
+MITA_DOCKER_EXECUTABLE="docker"
 
-# Path/name to the bubblewrap executable
-# (default: "bwrap")
-MSWEA_BUBBLEWRAP_EXECUTABLE="bwrap"
+# Bubblewrap 可执行文件的路径或名称
+#（默认："bwrap"）
+MITA_BUBBLEWRAP_EXECUTABLE="bwrap"
 ```
 
-## Default run files
+## 默认运行脚本
 
 ```bash
-# Default run script entry point for the main CLI
-# (default: "minisweagent.run.mini")
-MSWEA_DEFAULT_RUN="minisweagent.run.mini"
+# 主命令行工具（CLI）的默认运行脚本入口点
+#（默认："miniitagent.run.mini"）
+MITA_DEFAULT_RUN="miniitagent.run.mini"
 
-# Set to true to use visual mode by default for the main CLI
-# (default: false)
-MSWEA_VISUAL_MODE_DEFAULT="false"
+# 设置为 true 时，主 CLI 默认启用可视化模式
+#（默认：false）
+MITA_VISUAL_MODE_DEFAULT="false"
 ```
 
 {% include-markdown "_footer.md" %}
+

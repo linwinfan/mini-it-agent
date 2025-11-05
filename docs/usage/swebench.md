@@ -1,11 +1,13 @@
 # SWE-bench
 
-!!! abstract "Overview"
+!!! abstract "概述"
 
-    * We provide two scripts to run on the [SWE-bench](https://www.swebench.com/) benchmark.
-    * `mini-extra swebench` runs on all task instances in batch mode.
-    * `mini-extra swebench-single` runs on a single task instance with interactivity (useful for debugging).
-    * You can also take a look at the runscripts to figure out how to build your own batch processing pipeline.
+```
+* 我们提供了两个脚本用于在 [SWE-bench](https://www.swebench.com/) 基准上运行。
+* `mini-extra swebench` 以批处理模式运行所有任务实例。
+* `mini-extra swebench-single` 针对单个任务实例运行，并支持交互（适用于调试）。
+* 你也可以查看这些运行脚本，了解如何构建自己的批处理流水线。
+```
 
 <figure markdown="span">
   <div class="gif-container gif-container-styled" data-glightbox-disabled>
@@ -15,213 +17,221 @@
   </div>
 </figure>
 
-## Usage
+## 使用方法
 
-!!! warning "Docker container availability"
+!!! warning "Docker 容器可用性"
 
-    The docker containers for Linux assume an x86 Linux architecture;
-    you might not be able to run them on other architectures.
+```
+Linux 的 Docker 容器默认基于 x86 架构；
+在其他架构（如 ARM）上可能无法运行。
+```
 
+!!! tip "快速入门"
 
-!!! tip "Quickstart"
+```
+我们提供了两个不同的脚本：`swebench` 和 `swebench-single`：
 
-    We provide two different scripts: `swebench` and `swebench-single`:
+=== "批处理模式"
 
-    === "Batch mode"
+    批处理模式并行运行所有任务实例。
 
-        Batch mode runs on all task instances in parallel.
+    ```bash
+    mini-extra swebench --help
+    # 或
+    python src/minisweagent/run/extra/swebench.py --help
+    # 示例：
+    mini-extra swebench \
+        --model anthropic/claude-sonnet-4-5-20250929 \
+        --subset verified \
+        --split test \
+        --workers 4
+    ```
 
-        ```bash
-        mini-extra swebench --help
-        # or
-        python src/minisweagent/run/extra/swebench.py --help
-        # Example:
-        mini-extra swebench \
-            --model anthropic/claude-sonnet-4-5-20250929 \
-            --subset verified \
-            --split test \
-            --workers 4
-        ```
+    基础参数：
 
-        Basic flags:
+    - `-o`, `--output` - 输出目录
+    - `-m`, `--model` - 使用的模型
+    - `-c`, `--config` - 配置文件路径（默认：`config` 目录下的 `swebench.yaml`）
+    - `-w`, `--workers` - 并行处理的工作线程数（默认：`1`）
 
-        - `-o`, `--output` - Output directory
-        - `-m`, `--model` - Model to use
-        - `-c`, `--config` - Path to a config file (default: `swebench.yaml` in the `config` directory)
-        - `-w`, `--workers` - Number of worker threads for parallel processing (default: `1`)
+    数据选择参数：
 
-        Data selection flags:
+    - `--subset` - 要使用的 SWE-bench 子集或数据集路径（默认：`lite`）
+    - `--split` - 数据集划分（默认：`dev`）
+    - `--slice` - 切片指定（例如 `'0:5'` 表示前 5 个实例）
+    - `--filter` - 通过正则表达式过滤实例 ID
+    - `--shuffle` - 是否打乱实例顺序（默认：`False`）
+    - `--redo-existing` - 是否重新运行已存在的实例（默认：`False`）
 
-        - `--subset` - SWEBench subset to use or path to a dataset (default: `lite`)
-        - `--split` - Dataset split (default: `dev`)
-        - `--slice` - Slice specification (e.g., '0:5' for first 5 instances)
-        - `--filter` - Filter instance IDs by regex
-        - `--shuffle` - Shuffle instances (default: `False`)
-        - `--redo-existing` - Redo existing instances (default: `False`)
+    高级参数：
 
-        Advanced flags:
+    - `--environment-class` - 使用的环境类型（推荐：`docker` 或 `singularity`）
 
-        - `--environment-class` - Environment type to use (recommended: `docker` or `singularity`)
+=== "单实例模式（用于调试）"
 
-    === "Single instance (for debugging)"
+    单实例模式在单个任务上运行，并支持交互（适合调试）。
 
-        Single instance mode runs on a single task instance with interactivity (useful for debugging).
+    ```bash
+    mini-extra swebench-single --help
+    # 或
+    python src/minisweagent/run/extra/swebench_single.py --help
+    # 示例：
+    mini-extra swebench-single \
+        --subset verified \
+        --split test \
+        --model anthropic/claude-sonnet-4-5-20250929 \
+        -i sympy__sympy-15599
+    # 或
+    mini-extra swebench-single \
+        --subset verified \
+        --split test \
+        -m anthropic/claude-sonnet-4-5-20250929 \
+        -i 0  # 实例索引
+    ```
 
-        ```bash
-        mini-extra swebench-single --help
-        # or
-        python src/minisweagent/run/extra/swebench_single.py --help
-        # Example:
-        mini-extra swebench-single \
-            --subset verified \
-            --split test \
-            --model anthropic/claude-sonnet-4-5-20250929 \
-            -i sympy__sympy-15599
-        # or
-        mini-extra swebench-single \
-            --subset verified \
-            --split test \
-            -m anthropic/claude-sonnet-4-5-20250929 \
-            -i 0  # instance index
-        ```
+    注意：若希望代理完成任务后立即退出（不提示确认），
+    请添加 `--exit-immediately` 参数。
 
-        Note: If you want to run the script without prompting for confirmation at exit,
-        add the `--exit-immediately` flag.
+    基础参数：
 
-        Basic flags:
+    - `-m`, `--model` - 使用的模型
+    - `-c`, `--config` - 配置文件路径（默认：`config` 目录下的 `swebench.yaml`）
+    - `-o`, `--output` - 轨迹输出文件（默认：保存到全局配置目录）
 
-        - `-m`, `--model` - Model to use
-        - `-c`, `--config` - Path to a config file (default: `swebench.yaml` in the `config` directory)
-        - `-o`, `--output` - Output trajectory file (default: saves to global config directory)
+    数据选择参数：
 
-        Data selection flags:
+    - `--subset` - 要使用的 SWE-bench 子集或数据集路径（默认：`lite`）
+    - `--split` - 数据集划分（默认：`dev`）
+    - `-i`, `--instance` - SWE-bench 实例 ID（默认：`0`）
 
-        - `--subset` - SWEBench subset to use or path to a dataset (default: `lite`)
-        - `--split` - Dataset split (default: `dev`)
-        - `-i`, `--instance` - SWE-Bench instance ID (default: `0`)
+    高级参数：
 
-        Advanced flags:
+    - `--environment-class` - 使用的环境类型（推荐：`docker` 或 `singularity`）
+    - `--exit-immediately` - 代理完成任务后是否立即退出（默认：`False`）
+```
 
-        - `--environment-class` - Environment type to use (recommended: `docker` or `singularity`)
-        - `--exit-immediately` - Exit immediately when the agent wants to finish instead of prompting (default: `False`)
+!!! tip "在 SWE-bench 上评估结果"
 
-!!! tip "Evaluating on SWE-bench"
+```
+你有两种方式在 SWE-bench 上进行评估：使用我们免费的云评估服务，或本地 SWE-bench CLI。
 
-    You have two options to evaluate on SWE-bench: Our free cloud-based evaluation or the SWE-bench CLI.
+=== "云评估（推荐）"
 
-    === "Cloud-based evaluation"
+    你可以使用 [sb-cli](https://www.swebench.com/sb-cli/) 进行极速、免费的云评估。
+    安装并获取 token 后，运行：
 
-        You can use the [sb-cli](https://www.swebench.com/sb-cli/) for extremely fast, cloud-based evaluations
-        (and it's free!). After installing it and getting a token, simply run:
+    ```bash
+    sb-cli submit swe-bench_verified test --predictions_path preds.json --run_id some-id-for-your-run
+    ```
 
-        ```bash
-        sb-cli submit swe-bench_verified test --predictions_path preds.json --run_id some-id-for-your-run
-        ```
+    通常 20 分钟内即可获得结果（速度不取决于你运行了多少实例，
+    而取决于 SWE-bench 中最耗时的那个实例）。
 
-        Typically you will have results within 20 minutes (this is not limited by how many instances you run,
-        but by the slowest-to-evaluate instance in SWE-bench).
+=== "本地评估"
 
-    === "Local evaluation"
+    你也可以使用本地安装的 [SWE-bench](https://github.com/SWE-bench/SWE-bench) 进行评估：
 
-        You can also use a local installation of [SWE-bench](https://github.com/SWE-bench/SWE-bench)
-        for evaluation:
+    ```bash
+    python -m swebench.harness.run_evaluation \
+        --dataset_name princeton-nlp/SWE-bench_Verified \
+        --predictions_path all_preds.jsonl \
+        --max_workers <num_workers> \
+        --run_id <run_id>
+    ```
+```
 
-        ```bash
-        python -m swebench.harness.run_evaluation \
-            --dataset_name princeton-nlp/SWE-bench_Verified \
-            --predictions_path all_preds.jsonl \
-            --max_workers <num_workers> \
-            --run_id <run_id>
-        ```
+## 常见问题（FAQ）
 
-## FAQ
+> 我可以设置全局费用或调用次数限制吗？
 
-> Can I set global cost limits?
+可以。通过设置环境变量或全局配置项 `MITA_GLOBAL_CALL_LIMIT` 和 `MITA_GLOBAL_COST_LIMIT` 即可。
+详见 [全局配置](../advanced/global_configuration.md)。
 
-Yes, you can set global cost limits with the `MSWEA_GLOBAL_CALL_LIMIT` and `MSWEA_GLOBAL_COST_LIMIT` environment variables/global config.
-See [global configuration](../advanced/global_configuration.md) for more details.
+> 我用 `KeyboardInterrupt` 中断运行后，未完成的任务会怎样？
 
-> What happens to uncompleted tasks when I abort with KeyboardInterrupt?
+轨迹仅在任务完成后保存，因此下次重新运行脚本通常可以继续完成剩余任务。
+但请检查 `preds.json` 中是否包含因中断而部分保存的条目。
 
-Trajectories are only saved upon completion, so most likely, you can just rerun the script to complete the tasks next time.
-However, you should still check for `KeyboardInterrupt` in `preds.json` in case some tasks were aborted but saved.
+> 我删除了轨迹文件，但某些任务仍然被跳过。
 
-> Certain tasks are being stuck even though I deleted the trajectories.
+已完成实例的判断依据是 `preds.json` 文件。请从该文件中手动移除对应条目。
 
-The completed instances are inferred from `preds.json`. Remove the corresponding items from the file.
+> 如何在自定义数据集上运行？
 
-> How can I run on a different dataset?
+只要数据格式符合 SWE-bench 规范，即可通过 `--subset /path/to/your/dataset` 指定路径。
+该数据集需能通过 `datasets.load_dataset(path, split=split)` 加载。
 
-As long as it follows the SWE-bench format, you can use `--subset /path/to/your/dataset` to run on a custom dataset.
-The dataset needs to be loadable as `datasets.load_dataset(path, split=split)`.
+> 某些任务长时间卡在 “initializing task” 或超时
 
-> Some progress runners are stuck at 'initializing task' for a very long time / time out
+可能是正在拉取 Docker 镜像——下次运行会立即开始。
+如频繁因 `docker pull` 超时，可将环境配置中的 `environment.pull_timeout` 从默认的 `120` 秒调高。
 
-They might be pulling docker containers -- the run should start immediately the next time.
-If you see timeouts because of `docker pull` operations, you might want to increase `environment.pull_timeout`
-from the default of `120` (seconds).
+> 我遇到 Docker 问题怎么办？
 
-> I have some docker issues
+尝试手动运行控制台打印出的 Docker 命令以排查问题。
+用 `docker ps` 确认容器是否运行，并用 `docker exec -it <容器ID> ls` 验证是否可交互。
 
-Try running the docker command manually to see what's going on (it should be printed out in the console).
-Confirm that it's running with `docker ps`, and that you can use `docker exec -it <container-id> ls` to get some output.
+> 我的 HPC 集群不支持 Docker。
 
-> Docker isn't available on my HPC cluster.
+你可以在 [代理配置文件](../advanced/yaml_configuration.md) 中将 `environment.environment_class` 设为 `singularity`，
+或在命令行指定 `--environment-class singularity`。
 
-You can use the singularity/apptainer backend by setting `environment.environment_class` to `singularity`
-in your [agent config file](../advanced/yaml_configuration.md)
-or specify `--environment-class singularity` from the command line
+> 能否在环境启动时运行自定义命令？
 
-> Can I run a startup command in the environment?
-
-Yes, you can use the `run.env_startup_command` config option to run a command in the environment before the agent starts.
-For example:
+可以。使用 `run.env_startup_command` 配置项即可。例如：
 
 ```yaml
 run:
   env_startup_command: "apt-get update && apt-get install -y python3-pip"
 ```
 
-The command is rendered with the instance variables as template variables using `jinja2`.
-For example, you could use
+该命令通过 `jinja2` 模板渲染，可使用实例变量，例如：
 
 ```yaml
 run:
   env_startup_command: "git clone {{ repo_url }} . --force"
 ```
 
-which might be particularly useful when running with environments like [`bubblewrap`](../reference/environments/bubblewrap.md).
+在使用 [`bubblewrap`](../reference/environments/bubblewrap.md) 等轻量环境时尤其有用。
 
-> What environment can I use for SWE-bench?
+> SWE-bench 支持哪些执行环境？
 
-See [this guide](../advanced/environments.md) for more details.
+详见 [环境使用指南](../advanced/environments.md)。
 
-## Implementation
+## 实现细节
 
-??? note "Default config"
+??? note "默认配置"
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/extra/swebench.yaml)
+```
+- [在 GitHub 上查看](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/extra/swebench.yaml)
 
-    ```yaml
-    --8<-- "src/minisweagent/config/extra/swebench.yaml"
-    ```
+```yaml
+--8<-- "src/minisweagent/config/extra/swebench.yaml"
+```
 
-??? note "`swebench.py` run script"
+```
+??? note "`swebench.py` 运行脚本"
+```
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/run/extra/swebench.py)
-    - [API reference](../reference/run/swebench.md)
+- [在 GitHub 上查看](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/run/extra/swebench.py)
+- [API 参考](../reference/run/swebench.md)
 
-    ```python
-    --8<-- "src/minisweagent/run/extra/swebench.py"
-    ```
+```python
+--8<-- "src/minisweagent/run/extra/swebench.py"
+```
 
-??? note "`swebench_single.py` run script"
+```
+??? note "`swebench_single.py` 运行脚本"
+```
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/run/extra/swebench_single.py)
-    - [API reference](../reference/run/swebench_single.md)
+- [在 GitHub 上查看](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/run/extra/swebench_single.py)
+- [API 参考](../reference/run/swebench_single.md)
 
-    ```python
-    --8<-- "src/minisweagent/run/extra/swebench_single.py"
-    ```
+```python
+--8<-- "src/minisweagent/run/extra/swebench_single.py"
+```
 
+```
 {% include-markdown "../_footer.md" %}
+```
+

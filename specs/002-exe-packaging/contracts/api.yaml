@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: EXE Packaging API
+  version: 1.0.0
+  description: API for building EXE files with dual mode support
+
+paths:
+  /build:
+    post:
+      summary: Build EXE file
+      operationId: buildExe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuildRequest'
+      responses:
+        '200':
+          description: Build completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuildResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    BuildRequest:
+      type: object
+      required:
+        - entry_point
+        - output_path
+      properties:
+        entry_point:
+          type: string
+          enum: [mini, mini-it-agent, mini-extra, mini-e]
+          default: mini
+          description: Entry point name
+        output_path:
+          type: string
+          description: Output file path (for onefile) or directory path (for onedir)
+        icon_path:
+          type: string
+          nullable: true
+          description: Icon file path (.ico)
+        version:
+          type: string
+          nullable: true
+          description: Version information
+        company_name:
+          type: string
+          nullable: true
+          description: Company/author name
+        file_description:
+          type: string
+          nullable: true
+          description: File description
+        optimize_size:
+          type: boolean
+          default: false
+          description: Enable size optimization
+        onefile:
+          type: boolean
+          default: true
+          description: Use single file mode (true) or directory mode (false)
+        verbose:
+          type: boolean
+          default: false
+          description: Verbose output
+
+    BuildResponse:
+      type: object
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+          description: Whether the build was successful
+        exe_path:
+          type: string
+          nullable: true
+          description: Path to the built EXE file or directory
+        file_size:
+          type: integer
+          nullable: true
+          description: File size in bytes
+        build_time:
+          type: number
+          nullable: true
+          description: Build time in seconds
+        errors:
+          type: array
+          items:
+            type: string
+          description: List of errors (empty if successful)
+        warnings:
+          type: array
+          items:
+            type: string
+          description: List of warnings
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error message
+        details:
+          type: array
+          items:
+            type: string
+          description: Additional error details

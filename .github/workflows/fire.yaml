@@ -22,7 +22,7 @@ jobs:
 
     - name: Configure mini-extra
       run: |
-        mini-extra config set MSWEA_CONFIGURED 'true'
+        mini-extra config set MITA_CONFIGURED 'true'
 
     - name: Clone test repository
       run: |

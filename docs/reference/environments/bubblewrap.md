@@ -1,5 +1,5 @@
 # Bubblewrap
 
-::: minisweagent.environments.extra.bubblewrap
+::: miniitagent.environments.extra.bubblewrap
 
 {% include-markdown "../../_footer.md" %}

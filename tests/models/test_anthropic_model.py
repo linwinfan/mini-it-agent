@@ -1,8 +1,8 @@
 import os
 from unittest.mock import patch
 
-from minisweagent.models.anthropic import AnthropicModel
-from minisweagent.models.utils.key_per_thread import get_key_per_thread
+from miniitagent.models.anthropic import AnthropicModel
+from miniitagent.models.utils.key_per_thread import get_key_per_thread
 
 
 def test_anthropic_model_single_key():

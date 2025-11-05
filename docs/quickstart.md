@@ -1,135 +1,144 @@
-# Quick start
+# 快速入门
 
-!!! tip "Installation Options"
+!!! tip "安装选项"
 
-    === "pip"
+```
+=== "pip"
 
-        Use pip to install `mini` in your current environment:
+    使用 pip 在当前环境中安装 `mini`：
 
-        ```bash
-        pip install mini-swe-agent
-        ```
+    ```bash
+    pip install mini-swe-agent
+    ```
 
-        And try our command line interface
+    然后尝试我们的命令行界面：
 
-        ```bash
-        mini  # simple UI
-        mini -v  # visual UI
-        mini-extra  # extra utilities
-        ```
+    ```bash
+    mini        # 简洁 UI
+    mini -v     # 可视化 UI
+    mini-extra  # 额外工具
+    ```
 
-    === "uv (isolated)"
+=== "uv（隔离环境）"
 
-        Use `uv`/`uvx` ([installation](https://docs.astral.sh/uv/getting-started/installation/)) to install & run the `mini` agent in an isolated environment.
+    使用 `uv`/`uvx`（[安装指南](https://docs.astral.sh/uv/getting-started/installation/)）在隔离环境中安装并运行 `mini`。
 
-        Quickly install + run:
+    快速安装并运行：
 
-        ```bash
-        uvx mini-swe-agent  # simple UI
-        uvx mini-swe-agent -v  # visual UI
-        uvx --from mini-swe-agent mini-extra  # extra utilities
-        ```
+    ```bash
+    uvx mini-swe-agent          # 简洁 UI
+    uvx mini-swe-agent -v       # 可视化 UI
+    uvx --from mini-swe-agent mini-extra  # 额外工具
+    ```
 
-        Permanently install
+    永久安装：
 
-        ```bash
-        uv tool install mini-swe-agent
-        # then
-        mini  # simple UI
-        mini -v  # visual UI
-        mini-extra  # extra utilities
-        ```
+    ```bash
+    uv tool install mini-swe-agent
+    # 然后即可使用
+    mini        # 简洁 UI
+    mini -v     # 可视化 UI
+    mini-extra  # 额外工具
+    ```
 
-    === "pipx (isolated)"
+=== "pipx（隔离环境）"
 
-        Use pipx ([installation](https://pipx.pypa.io/stable/installation/)) to install & run `mini` in an isolated environment.
+    使用 pipx（[安装指南](https://pipx.pypa.io/stable/installation/)）在隔离环境中安装并运行 `mini`。
 
-        Quick install + run:
+    快速安装并运行：
 
-        ```bash
-        # Simple UI
-        pipx run mini-swe-agent
-        # Textual UI
-        pipx run mini-swe-agent -v
-        # Extra utilities
-        pipx run --spec mini-swe-agent mini-extra
-        ```
+    ```bash
+    # 简洁 UI
+    pipx run mini-swe-agent
+    # 可视化 UI
+    pipx run mini-swe-agent -v
+    # 额外工具
+    pipx run --spec mini-swe-agent mini-extra
+    ```
 
-        or for a persistent installation (recommended):
+    或进行持久安装（推荐）：
 
-        ```bash
-        pipx install mini-swe-agent
-        # then
-        mini  # simple UI
-        mini -v  # visual UI
-        mini-extra  # extra utilities
-        ```
+    ```bash
+    pipx install mini-swe-agent
+    # 然后即可使用
+    mini        # 简洁 UI
+    mini -v     # 可视化 UI
+    mini-extra  # 额外工具
+    ```
 
-        If the invocation doesn't immediately work, you might need to run `pipx ensurepath`.
+    如果命令无法立即生效，可能需要运行 `pipx ensurepath`。
 
-    === "From source/dev"
+=== "从源码安装 / 开发模式"
 
-        For development or if you want to customize the agent:
+    适用于开发或需要自定义智能体的场景：
 
-        ```bash
-        git clone https://github.com/SWE-agent/mini-swe-agent.git
-        cd mini-swe-agent
-        pip install -e .
-        ```
+    ```bash
+    git clone https://github.com/SWE-agent/mini-swe-agent.git
+    cd mini-swe-agent
+    pip install -e .
+    ```
 
-        Then run:
+    然后运行：
 
-        ```bash
-        mini  # simple UI
-        mini -v  # visual UI
-        mini-extra  # extra utilities
-        ```
+    ```bash
+    mini        # 简洁 UI
+    mini -v     # 可视化 UI
+    mini-extra  # 额外工具
+    ```
 
-        Or pick a [run script](https://github.com/SWE-agent/mini-swe-agent/tree/main/src/minisweagent/run):
+    也可直接运行指定的 [运行脚本](https://github.com/SWE-agent/mini-swe-agent/tree/main/src/miniitagent/run)：
 
-        ```bash
-        python src/minisweagent/run/hello_world.py
-        ```
+    ```bash
+    python src/miniitagent/run/hello_world.py
+    ```
 
-        If you are planning to contribute, please also install the dev dependencies
-        and `pre-commit` hooks:
+    如果你计划贡献代码，请同时安装开发依赖和 `pre-commit` 钩子：
 
-        ```bash
-        pip install -e '.[dev]'
-        pip install pre-commit && pre-commit install
-        ```
+    ```bash
+    pip install -e '.[dev]'
+    pip install pre-commit && pre-commit install
+    ```
 
-        To check your installation, you can run `pytest -n auto` in the root folder.
-        This should run all tests in parallel (should take ~3min to run).
+    可在项目根目录运行 `pytest -n auto` 验证安装是否成功。  
+    该命令会并行运行所有测试（约需 3 分钟）。
 
-        Note that there are still some extra dependencies that are not installed by default
-        (basically anything that is in an `.../extra/...` folder).
-        If you truly want to get the maximal package, you can run `pip install -e '.[full]'`
+    注意：部分额外依赖（主要位于 `.../extra/...` 目录中）默认不会安装。  
+    若需完整功能，可运行 `pip install -e '.[full]'`。
+```
 
-!!! note "Changelog"
+!!! note "更新日志"
 
-    Please see the [github release notes](https://github.com/SWE-agent/mini-swe-agent/releases) for recent changes.
+```
+近期变更请参阅 [GitHub 发布日志](https://github.com/SWE-agent/mini-swe-agent/releases)。
+```
 
-!!! example "Example Prompts"
+!!! example "示例提示语"
 
-    Try mini-SWE-agent with these example prompts:
+```
+尝试用以下示例提示语运行 mini-SWE-agent：
 
-    - Implement a Sudoku solver in python in the `sudoku` folder. Make sure the codebase is modular and well tested with pytest.
-    - Please run pytest on the current project, discover failing unittests and help me fix them. Always make sure to test the final solution.
-    - Help me document & type my codebase by adding short docstrings and type hints.
+- 在 `sudoku` 文件夹中用 Python 实现一个数独求解器。确保代码结构模块化，并使用 pytest 编写充分的测试。
+- 请在当前项目上运行 pytest，找出失败的单元测试并帮我修复。务必对最终方案进行测试。
+- 请帮我为代码库添加简短的文档字符串和类型提示，以增强文档和类型注解。
+```
 
-## Models
+## 模型
 
-!!! note "Models should be set up the first time you run `mini`"
+!!! note "首次运行 `mini` 时应完成模型设置"
 
-    * If you missed the setup wizard, just run `mini-extra config setup`
-    * For more information, please check the [model setup quickstart](models/quickstart.md).
-    * If you want to use local models, please check this [guide](models/local_models.md).
+```
+* 如果错过了初始设置向导，请直接运行 `mini-extra config setup`
+* 更多信息请参阅 [模型设置快速入门](models/quickstart.md)
+* 如需使用本地模型，请参考此 [指南](models/local_models.md)
 
-    Tip: Please always include the provider in the model name, e.g., `anthropic/claude-...`.
+提示：请始终在模型名称中包含提供商前缀，例如 `anthropic/claude-...`。
+```
 
-!!! success "Which model to use?"
+!!! success "推荐使用哪些模型？"
 
-    We recommend using `anthropic/claude-sonnet-4-5-20250929` for most tasks.
-    For openai models, we recommend using `openai/gpt-5` or `openai/gpt-5-mini`.
-    You can check scores of different models at our [SWE-bench (bash-only)](https://swebench.com) leaderboard.
+```
+我们推荐大多数任务使用 `anthropic/claude-sonnet-4-5-20250929`。  
+对于 OpenAI 模型，推荐使用 `openai/gpt-5` 或 `openai/gpt-5-mini`。  
+不同模型的性能得分可参见我们的 [SWE-bench（仅 Bash）](https://swebench.com) 排行榜。
+```
+

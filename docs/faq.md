@@ -1,121 +1,133 @@
-# FAQ
+# 常见问题（FAQ）
 
-## General
+## 通用问题
 
-!!! question "Does mini-SWE-agent work on my system?"
+!!! question "mini-IT-agent 能在我的系统上运行吗？"
 
-    mini-SWE-agent should work on any system that has a bash shell or uses a container runtime (e.g., docker, singularity, apptainer, etc.) to emulate one.
+```
+mini-IT-agent 应该可以在任何具备 bash shell 的系统上运行，或者通过容器运行时（如 Docker、Singularity、Apptainer 等）模拟 bash 环境的系统上运行。
+```
 
-??? question "Should I use mini-SWE-agent or swe-agent?"
+??? question "我该用 mini-IT-agent 还是 it-agent？"
 
-    You should use `mini-swe-agent` if
+```
+如果你符合以下任一情况，应使用 `mini-it-agent`：
 
-    - You want a quick command line tool that works locally
-    - You want an agent with a very simple control flow
-    - You want even faster, simpler & more stable sandboxing & benchmark evaluations
-    - You are doing FT or RL and don't want to overfit to a specific agent scaffold
+- 你想要一个能在本地快速使用的命令行工具；
+- 你希望智能体拥有极其简单的控制流；
+- 你希望获得更快、更简单且更稳定的沙箱环境和基准评估；
+- 你正在进行微调（FT）或强化学习（RL），不想过度拟合到某个特定的智能体框架。
 
-    You should use `swe-agent` if
+如果你符合以下任一情况，应使用 `it-agent`：
 
-    - You need specific tools or want to experiment with different tools
-    - You want to experiment with different history processors
-    - You want very powerful yaml configuration without touching code
+- 你需要特定工具，或想尝试不同工具；
+- 你想实验不同的历史记录处理器；
+- 你希望在不修改代码的情况下，通过功能强大的 YAML 配置实现高度自定义。
 
-    What you get with both
+两者共同提供的能力包括：
 
-    - Excellent performance on SWE-Bench
-    - A trajectory browser
+- 在 SWE-Bench 上的出色表现；
+- 轨迹浏览器（trajectory browser）。
+```
 
-??? question "How is `mini` simpler than `swe-agent`?"
+??? question "`mini` 为什么比 `it-agent` 更简单？"
 
-    `mini` is simpler than `swe-agent` because it:
+```
+`mini` 比 `swe-agent` 更简单，因为它：
 
-    - Does not have any tools other than bash — it doesn't even use the tool-calling interface of the LMs.
-      This means you don't have to install anything in any environment you're running in. `bash` is all you need.
-    - Has a completely linear history — every step of the agent just appends to the messages and that's it.
-    - Executes actions with `subprocess.run` — every action is completely independent (as opposed to keeping a stateful shell session running).
-      This [avoids so many issues](#why-no-shell-session), trust me.
+- 除了 bash 之外没有任何工具——甚至不使用大语言模型的工具调用（tool-calling）接口。
+  这意味着你无需在运行环境中安装任何额外依赖，只要有 `bash` 即可。
+- 历史记录完全是线性的——智能体每一步仅将消息追加到消息列表中，仅此而已。
+- 使用 `subprocess.run` 执行动作——每个动作彼此完全独立（而不是维持一个有状态的 shell 会话）。
+  这能避免大量问题，相信我。
+```
 
-??? question "What are the limitations of mini-SWE-agent?"
+??? question "mini-IT-agent 有哪些局限性？"
 
-    mini-SWE-agent can be extended trivially in various ways, the following assumes the default setup.
-    As reflected in the high SWE-bench scores, none of the following limitations are a problem in practice.
+```
+mini-IT-agent 在各方面都易于扩展，以下假设使用的是默认配置。
+正如其在 SWE-bench 上的高分所示，以下这些“局限性”在实践中实际上并不构成问题。
 
-    - No tools other than bash
-    - Actions are parsed from triple-backtick blocks (rather than assuming a function calling/tool calling format)
-    - By default, actions are executed as `subprocess.run`, i.e., every action is independent of the previous ones.
-      (meaning that the agent cannot change directories or export environment variables; however environment variables
-      can be set per-action). This [avoids so many issues](#why-no-shell-session), trust me.
+- 除了 bash 外没有其他工具；
+- 动作是从三重反引号（```）代码块中解析出来的（而不是依赖函数调用或工具调用格式）；
+- 默认使用 `subprocess.run` 执行动作，即每个动作彼此独立（这意味着智能体无法更改目录或导出环境变量；不过环境变量可以按动作单独设置）。
+  这种设计能避免大量潜在问题，相信我。
 
-    If you want more flexibility with these items, you can use [SWE-agent](https://swe-agent.com/) instead.
+如果你希望在这些方面获得更大灵活性，可以改用 [IT-agent]。
+```
 
-??? question "Where is global configuration stored?"
+??? question "全局配置存储在哪里？"
 
-    The global configuration is stored in the `.env` file in the config directory.
-    The location is printed when you run `mini --help`.
+```
+全局配置存储在配置目录下的 `.env` 文件中。
+运行 `mini --help` 时会打印出该目录的位置。
 
-    The `.env` file is a simple key-value file that is read by the `dotenv` library.
+`.env` 是一个简单的键值对文件，由 `dotenv` 库读取。
+```
 
+## 模型相关
 
-## Models
+!!! question "你们支持哪些模型？"
 
-!!! question "What models do you support?"
+```
+目前，mini-SWE-agent 支持 [litellm](https://github.com/BerriAI/litellm) 或 [OpenRouter](https://openrouter.ai/) 所支持的所有模型。
+如果 litellm 尚未支持某个模型，我们也欢迎通过扩展 `models/` 目录来增加支持。
+```
 
-    Currently, mini-SWE-agent supports all models that are supported by [litellm](https://github.com/BerriAI/litellm)
-    or [OpenRouter](https://openrouter.ai/)
-    and we're open to extend the `models/` directory with more models should `litellm` not support them.
+!!! question "如何为模型设置 API 密钥？"
 
-!!! question "How do I set the API key for a model?"
+```
+API 密钥可以以环境变量方式设置（注意：除非你在 `~/.bashrc` 等文件中设置，否则环境变量不会持久保存），
+也可以作为永久密钥写入配置文件。
 
-    The API key can be stored either as an environment variable (note that enviroinment variables are not persistent
-    unless you set them in your `~/.bashrc` or similar), or as a permanent key in the config file.
+临时设置（仅当前终端会话有效）：
+```bash
+export OPENAI_API_KEY=sk-test123
+```
 
-    To temporarily set the API key as an environment variable, you can use the following command:
+永久设置（写入配置文件）：
 
-    ```bash
-    export OPENAI_API_KEY=sk-test123
-    ```
+```bash
+mini-extra config set OPENAI_API_KEY sk-test123
+```
 
-    To permanently set the API key in the config file, you can use the following command:
+你也可以直接编辑配置目录中的 `.env` 文件（运行 `mini --help` 可查看其路径）。
 
-    ```bash
-    mini-extra config set OPENAI_API_KEY sk-test123
-    ```
+```
+!!! question "如何设置默认模型？"
+```
 
-    Alternatively, you can directly edit the `.env` file in the config directory
-    (the location is printed when you run `mini --help`).
+默认模型通过配置/环境变量 `MITA_MODEL_NAME` 指定。
+要永久更改它，可运行：
 
-!!! question "How can I set the default model?"
+```bash
+mini-extra config set MITA_MODEL_NAME openai/Qwen3-Coder
+```
 
-    The default model is stored in the config/environment as `MSWEA_MODEL_NAME`.
-    To permanently change it:
+或者直接编辑配置目录中的 `.env` 文件（运行 `mini --help` 可查看其路径）。
 
-    ```bash
-    mini-extra config set MSWEA_MODEL_NAME anthropic/claude-sonnet-4-5-20250929
-    ```
+```
+## 细节问题
 
-    Alternatively, you can directly edit the `.env` file in the config directory
-    (the location is printed when you run `mini --help`).
+??? question "为什么“不需要维持 shell 会话”如此重要？"
+<a name="why-no-shell-session"></a>
+```
 
-## Minutia
+目前大多数智能体都维持一个长期运行的 shell 会话，智能体发出的每个命令都在该会话中执行。
+但这远非易事：
 
-??? question "Why is not needed a running shell session such a big deal?"
-    <a name="why-no-shell-session"></a>
+1. 很难判断一个命令何时真正结束。本质上你只是把输入“粘贴”进 shell 并回车——但你何时停止读取输出？
+   我们尝试过多种启发式方法（如监控进程 PID、等待 shell 回到提示符等），但都不可靠。
+   而 `mini` 完全不需要这些！
+2. 模型发出的某些危险命令可能直接杀死 shell 会话，之后怎么办？
+3. 中断一个正在运行的命令可能会破坏 shell 本身，进而干扰后续所有输出的提取。
 
-    Most agents so far kept a running shell session. Every action from the agent was executed in this session.
-    However, this is far from trivial:
+`mini` 的做法完全不同：**没有长期运行的 shell 会话**。每个动作都作为独立子进程执行（本质上就是一次 `subprocess.run`、`os.system` 或 `docker exec` 调用）。
 
-    1. It's not obvious when a command has terminated. Essentially you're just pasting input into the shell session, and press enter—but when do you stop reading output?
-       We've experimented with various heuristics (watching PIDs, watching for the shell to go back to the prompt, etc.) but all of them were flaky.
-       The `mini` agent doesn't need any of this!
-    2. Particularly bad commands from the LM can kill the shell session. Then what?
-    3. Interrupting a command running in a shell session can also mess up the shell itself and can in particular interfere with all the following outputs you want to extract.
+这意味着智能体甚至无法切换目录或导出环境变量。
+但其实你根本不需要！你可以简单地在每个命令前加上 `cd /path/to/project` 或 `export FOO=bar`（事实上，像 Claude 这样的模型即使你不提醒，也会主动这么做）。
 
-    `mini` is different: There is no running shell session. Every action is executed as a subprocess, that means
-    every action is independent of the previous ones (it is literally a `subprocess.run`/`os.system`/`docker exec` call).
-
-    This means that the agent cannot even change directories or export environment variables.
-    But you don't need this! You can always prefix `cd /path/to/project` or `export FOO=bar` to every action
-    (and in fact some LMs like Claude will do that even if you don't ask them to).
-
+```
 {% include-markdown "_footer.md" %}
+```
+

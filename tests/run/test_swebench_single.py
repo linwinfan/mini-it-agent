@@ -2,9 +2,9 @@ from unittest.mock import patch
 
 import pytest
 
-from minisweagent import package_dir
-from minisweagent.models.test_models import DeterministicModel
-from minisweagent.run.extra.swebench_single import main
+from miniitagent import package_dir
+from miniitagent.models.test_models import DeterministicModel
+from miniitagent.run.extra.swebench_single import main
 
 
 @pytest.mark.slow

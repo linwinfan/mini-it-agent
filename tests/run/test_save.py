@@ -2,10 +2,10 @@ import json
 import tempfile
 from pathlib import Path
 
-from minisweagent.agents.default import DefaultAgent
-from minisweagent.environments.local import LocalEnvironment
-from minisweagent.models.test_models import DeterministicModel
-from minisweagent.run.utils.save import save_traj
+from miniitagent.agents.default import DefaultAgent
+from miniitagent.environments.local import LocalEnvironment
+from miniitagent.models.test_models import DeterministicModel
+from miniitagent.run.utils.save import save_traj
 
 
 def test_save_traj_includes_class_names():

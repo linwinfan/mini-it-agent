@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
-from minisweagent.models.test_models import DeterministicModel
-from minisweagent.run.mini import DEFAULT_CONFIG, main
+from miniitagent.models.test_models import DeterministicModel
+from miniitagent.run.mini import DEFAULT_CONFIG, main
 from tests.run.test_github_issue import assert_observations_match
 
 

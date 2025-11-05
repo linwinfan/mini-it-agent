@@ -1,78 +1,77 @@
 # `mini`
 
-!!! abstract "Overview"
+!!! abstract "概述"
 
-    * `mini` is a REPL-style interactive command line interface for using mini-SWE-agent in the local requirement (as opposed for workflows that require sandboxing or large scale batch processing).
-    * Compared to [`mini -v`](mini_v.md), `mini` is more lightweight and does not require threading.
+```
+* `mini` 是一个 REPL 风格的交互式命令行界面，用于在本地环境中使用 mini-IT-agent（适用于不需要沙箱隔离或大规模批处理的工作流）。
+* 与 [`mini -v`](mini_v.md) 相比，`mini` 更轻量，且无需多线程支持。
+```
 
-!!! tip "Feedback wanted!"
-    Give feedback on the `mini` and `mini -v` interfaces at [this github issue](https://github.com/swe-agent/mini-swe-agent/issues/161)
-    or in our [Slack channel](https://join.slack.com/t/swe-bench/shared_invite/zt-36pj9bu5s-o3_yXPZbaH2wVnxnss1EkQ).
+## 命令行选项
 
-<figure markdown="span">
-  <div class="gif-container gif-container-styled" data-glightbox-disabled>
-    <img src="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/png/mini.png?raw=true"
-         data-gif="https://github.com/SWE-agent/swe-agent-media/blob/main/media/mini/gif/mini.gif?raw=true"
-         alt="mini" data-glightbox="false" width="600" />
-  </div>
-</figure>
+常用参数：
 
+- `-h` / `--help`：显示帮助信息
+- `-t` / `--task`：指定要运行的任务（否则会提示输入）
+- `-c` / `--config`：指定配置文件；若未指定，则使用默认的 [`mini.yaml`]或由环境变量 `MITA_MINI_CONFIG_PATH` 指定的文件（详见 [全局配置](../advanced/global_configuration.md)）。
+  只需提供配置文件名即可，例如 `-c mini.yaml`（解析逻辑见 [全局配置](../advanced/global_configuration.md)）。
+- `-m` / `--model`：指定使用的模型；若未指定，则使用环境变量 `MITA_MODEL_NAME` 中定义的模型（详见 [全局配置](../advanced/global_configuration.md)）。
+- `-y` / `--yolo`：以 `yolo` 模式启动（见下文）
 
-## Command line options
+## 运行模式
 
-Useful switches:
+`mini` 提供三种操作模式：
 
-- `-h`/`--help`: Show help
-- `-t`/`--task`: Specify a task to run (else you will be prompted)
-- `-c`/`--config`: Specify a config file to use, else we will use [`mini.yaml`](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/mini.yaml) or the config `MSWEA_MINI_CONFIG_PATH` environment variable (see [global configuration](../advanced/global_configuration.md)).
-  It's enough to specify the name of the config file, e.g., `-c mini.yaml` (see [global configuration](../advanced/global_configuration.md) for how it is resolved).
-- `-m`/`--model`: Specify a model to use, else we will use the model `MSWEA_MODEL_NAME` environment variable (see [global configuration](../advanced/global_configuration.md))
-- `-y`/`--yolo`: Start in `yolo` mode (see below)
+- **`confirm`（确认模式，命令：`/c`）**：
+  大语言模型（LM）提出一个动作，用户需按 Enter 确认执行，或输入拒绝理由取消。
+- **`yolo`（自由模式，命令：`/y`）**：
+  LM 提出的动作将**立即执行，无需确认**。
+- **`human`（人工接管模式，命令：`/u`）**：
+  用户完全接管，可手动输入并执行任意命令。
 
-## Modes of operation
+你可以在智能体等待输入的任何时候，通过输入 `/c`、`/y` 或 `/u` 在模式间切换。
+此外，随时按 `Ctrl+C` 可中断代理运行，之后也可自由切换模式。
 
-`mini` provides three different modes of operation
+`mini` 默认以 `confirm` 模式启动。若想直接进入 `yolo` 模式，可在命令行添加 `-y` 或 `--yolo` 参数。
 
-- `confirm` (`/c`): The LM proposes an action and the user is prompted to confirm (press Enter) or reject (enter a rejection message)
-- `yolo` (`/y`): The action from the LM is executed immediately without confirmation
-- `human` (`/u`): The user takes over to type and execute commands
+## 其他提示
 
-You can switch between the modes with the `/c`, `/y`, and `/u` commands that you can enter any time the agent is waiting for input.
-You can also press `Ctrl+C` to interrupt the agent at any time, allowing you to switch between modes.
+- `mini` 会将你**上一次运行的完整历史记录**保存到全局配置目录中。
+  启动 `mini` 时会打印该目录的路径。
 
-`mini` starts in `confirm` mode by default. To start in `yolo` mode, you can add `-y`/`--yolo` to the command line.
+## 实现细节
 
-## Miscellaneous tips
+??? note "默认配置"
 
-- `mini` saves the full history of your last run to your global config directory.
-  The path to the directory is printed when you start `mini`.
+```
+- [在 GitHub 上查看](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/mini.yaml)
 
-## Implementation
+```yaml
+--8<-- "src/minisweagent/config/mini.yaml"
+```
 
-??? note "Default config"
+```
+??? note "运行脚本"
+```
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/config/mini.yaml)
+- [API 参考](../reference/run/mini.md)
 
-    ```yaml
-    --8<-- "src/minisweagent/config/mini.yaml"
-    ```
+```python
+--8<-- "src/minisweagent/run/mini.py"
+```
 
-??? note "Run script"
+```
+??? note "代理类"
+```
 
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/run/mini.py)
-    - [API reference](../reference/run/mini.md)
+- [API 参考](../reference/agents/interactive.md)
 
-    ```python
-    --8<-- "src/minisweagent/run/mini.py"
-    ```
+```python
+--8<-- "src/minisweagent/agents/interactive.py"
+```
 
-??? note "Agent class"
-
-    - [Read on GitHub](https://github.com/swe-agent/mini-swe-agent/blob/main/src/minisweagent/agents/interactive.py)
-    - [API reference](../reference/agents/interactive.md)
-
-    ```python
-    --8<-- "src/minisweagent/agents/interactive.py"
-    ```
-
+```
 {% include-markdown "../_footer.md" %}
+```
+
+

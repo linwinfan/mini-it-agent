@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from minisweagent.run.mini import DEFAULT_CONFIG, app, main
+from miniitagent.run.mini import DEFAULT_CONFIG, app, main
 
 
 def strip_ansi_codes(text: str) -> str:

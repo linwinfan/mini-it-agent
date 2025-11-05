@@ -1,8 +1,8 @@
 import pytest
 
-from minisweagent.agents.default import DefaultAgent, NonTerminatingException
-from minisweagent.environments.local import LocalEnvironment
-from minisweagent.models.test_models import DeterministicModel
+from miniitagent.agents.default import DefaultAgent, NonTerminatingException
+from miniitagent.environments.local import LocalEnvironment
+from miniitagent.models.test_models import DeterministicModel
 
 
 def test_successful_completion():

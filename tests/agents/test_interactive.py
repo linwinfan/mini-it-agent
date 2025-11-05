@@ -1,8 +1,8 @@
 from unittest.mock import patch
 
-from minisweagent.agents.interactive import InteractiveAgent
-from minisweagent.environments.local import LocalEnvironment
-from minisweagent.models.test_models import DeterministicModel
+from miniitagent.agents.interactive import InteractiveAgent
+from miniitagent.environments.local import LocalEnvironment
+from miniitagent.models.test_models import DeterministicModel
 
 
 def test_successful_completion_with_confirmation():

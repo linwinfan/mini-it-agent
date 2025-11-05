@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 import pytest
 import requests
 
-from minisweagent.models import GLOBAL_MODEL_STATS
-from minisweagent.models.openrouter_model import (
+from miniitagent.models import GLOBAL_MODEL_STATS
+from miniitagent.models.openrouter_model import (
     OpenRouterAPIError,
     OpenRouterAuthenticationError,
     OpenRouterModel,

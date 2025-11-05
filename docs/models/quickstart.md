@@ -1,224 +1,239 @@
-# Model setup quickstart
+# 模型设置快速入门
 
-!!! tip "Setup"
+!!! tip "设置说明"
 
-    * In most cases, you can simply run `mini-extra config setup` to set up your default model and API keys.
-      This should be run the first time you run `mini`.
-    * By default we support all models using [`litellm`](https://github.com/BerriAI/litellm).
-    * We also offer support for models via [Openrouter](https://openrouter.ai/) and [Portkey](https://portkey.ai/).
+```
+* 大多数情况下，只需运行 `mini-extra config setup` 即可设置默认模型和 API 密钥。
+  首次运行 `mini` 时应执行此操作。
+* 默认支持通过 [`litellm`](https://github.com/BerriAI/litellm) 调用的绝大多数模型。
+* 我们还支持通过 [OpenRouter](https://openrouter.ai/) 和 [Portkey](https://portkey.ai/) 使用模型。
+```
 
-## Setting API keys
+## 设置 API 密钥
 
-There are several ways to set your API keys:
+有多种方式设置 API 密钥：
 
-* **Recommended**: Run our setup script: `mini-extra config setup`. This should also run automatically the first time you run `mini`.
-* Use `mini-extra config set ANTHROPIC_API_KEY <your-api-key>` to put the key in the `mini` [config file](../advanced/global_configuration.md).
-* Export your key as an environment variable: `export ANTHROPIC_API_KEY=<your-api-key>` (this is not persistent if you restart your shell, unless you add it to your shell config, like `~/.bashrc` or `~/.zshrc`).
-* If you only use a single model, you can also set `MSWEA_MODEL_API_KEY` (as environment variable or in the config file). This takes precedence over all other keys.
-* If you run several agents in parallel, see our note about rotating anthropic keys [here](../advanced/global_configuration.md).
+* **推荐方式**：运行我们的设置脚本：`mini-extra config setup`。首次运行 `mini` 时会自动触发该脚本。
+* 使用 `mini-extra config set ANTHROPIC_API_KEY <your-api-key>` 将密钥写入 `mini` 的 [配置文件](../advanced/global_configuration.md)。
+* 通过环境变量导出密钥：`export ANTHROPIC_API_KEY=<your-api-key>`（如果未将该命令加入 `~/.bashrc` 或 `~/.zshrc` 等 shell 配置文件，重启终端后不会持久保留）。
+* 如果只使用单一模型，也可以设置 `MITA_MODEL_API_KEY`（作为环境变量或写入配置文件）。该设置优先级高于其他所有密钥。
+* 如果并行运行多个智能体，请参阅我们关于 [Anthropic 密钥轮换](../advanced/global_configuration.md) 的说明。
 
-??? note "All the API key names"
+??? note "所有支持的 API 密钥名称"
 
-    We use [`litellm`](https://github.com/BerriAI/litellm) to support most models.
-    Here's a list of all the API key names available in `litellm`:
+```
+我们使用 [`litellm`](https://github.com/BerriAI/litellm) 来支持大多数模型。
+以下是 `litellm` 支持的所有 API 密钥名称列表：
+```
+
+ALEPH_ALPHA_API_KEY
+ALEPHALPHA_API_KEY
+ANTHROPIC_API_KEY
+ANYSCALE_API_KEY
+AZURE_AI_API_KEY
+AZURE_API_KEY
+AZURE_OPENAI_API_KEY
+BASETEN_API_KEY
+CEREBRAS_API_KEY
+CLARIFAI_API_KEY
+CLOUDFLARE_API_KEY
+CO_API_KEY
+CODESTRAL_API_KEY
+COHERE_API_KEY
+DATABRICKS_API_KEY
+DEEPINFRA_API_KEY
+DEEPSEEK_API_KEY
+FEATHERLESS_AI_API_KEY
+FIREWORKS_AI_API_KEY
+FIREWORKS_API_KEY
+FIREWORKSAI_API_KEY
+GEMINI_API_KEY
+GROQ_API_KEY
+HUGGINGFACE_API_KEY
+INFINITY_API_KEY
+MARITALK_API_KEY
+MISTRAL_API_KEY
+NEBIUS_API_KEY
+NLP_CLOUD_API_KEY
+NOVITA_API_KEY
+NVIDIA_NIM_API_KEY
+OLLAMA_API_KEY
+OPENAI_API_KEY
+OPENAI_LIKE_API_KEY
+OPENROUTER_API_KEY
+OR_API_KEY
+PALM_API_KEY
+PERPLEXITYAI_API_KEY
+PREDIBASE_API_KEY
+PROVIDER_API_KEY
+REPLICATE_API_KEY
+TOGETHERAI_API_KEY
+VOLCENGINE_API_KEY
+VOYAGE_API_KEY
+WATSONX_API_KEY
+WX_API_KEY
+XAI_API_KEY
+XINFERENCE_API_KEY
+
+```
+此外，Portkey 模型使用 `PORTKEY_API_KEY` 环境变量。
+```
+
+## 选择模型
+
+!!! note "模型名称与提供商"
+
+```
+我们通过 [`litellm`](https://github.com/BerriAI/litellm) 支持大多数模型。
+完整的支持模型列表请参见 [litellm 官方文档](https://docs.litellm.ai/docs/providers)。
+请务必在模型名称中包含提供商前缀，例如：`anthropic/claude-...`。
+```
+
+* **推荐方式**：运行 `mini-extra config setup`（首次使用 `mini` 时自动运行）可为你设置默认模型。
+* 所有命令行接口均支持通过 `-m` 或 `--model` 指定模型名称。
+* 此外，你也可以通过以下任一方式设置默认模型：
+  - 运行 `mini-extra config set MITA_MODEL_NAME <model-name>`
+  - 编辑全局 [配置文件](../advanced/global_configuration.md)（快捷命令：`mini-extra config edit`）
+  - 设置环境变量 `MITA_MODEL_NAME`
+* 你还可以在代理配置文件中设置模型（使用 `model` 下的 `model_name` 键）。
+* 如果想使用本地模型，请参阅 [本地模型指南](local_models.md)。
+
+!!! note "常用模型示例"
+
+```
+以下是一些热门模型示例：
+```
+
+anthropic/claude-sonnet-4-5-20250929
+openai/gpt-5
+openai/gpt-5-mini
+gemini/gemini-2.5-pro
+deepseek/deepseek-chat
+
+```
+??? note "所有支持的模型列表"
+
+    以下是截至 2025 年 8 月 29 日 `litellm` 支持的所有模型名称。
+    如需获取更新的模型列表，请查看 [`litellm` 的 model_prices_and_context_window.json 文件](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)。
 
     ```
-    ALEPH_ALPHA_API_KEY
-    ALEPHALPHA_API_KEY
-    ANTHROPIC_API_KEY
-    ANYSCALE_API_KEY
-    AZURE_AI_API_KEY
-    AZURE_API_KEY
-    AZURE_OPENAI_API_KEY
-    BASETEN_API_KEY
-    CEREBRAS_API_KEY
-    CLARIFAI_API_KEY
-    CLOUDFLARE_API_KEY
-    CO_API_KEY
-    CODESTRAL_API_KEY
-    COHERE_API_KEY
-    DATABRICKS_API_KEY
-    DEEPINFRA_API_KEY
-    DEEPSEEK_API_KEY
-    FEATHERLESS_AI_API_KEY
-    FIREWORKS_AI_API_KEY
-    FIREWORKS_API_KEY
-    FIREWORKSAI_API_KEY
-    GEMINI_API_KEY
-    GROQ_API_KEY
-    HUGGINGFACE_API_KEY
-    INFINITY_API_KEY
-    MARITALK_API_KEY
-    MISTRAL_API_KEY
-    NEBIUS_API_KEY
-    NLP_CLOUD_API_KEY
-    NOVITA_API_KEY
-    NVIDIA_NIM_API_KEY
-    OLLAMA_API_KEY
-    OPENAI_API_KEY
-    OPENAI_LIKE_API_KEY
-    OPENROUTER_API_KEY
-    OR_API_KEY
-    PALM_API_KEY
-    PERPLEXITYAI_API_KEY
-    PREDIBASE_API_KEY
-    PROVIDER_API_KEY
-    REPLICATE_API_KEY
-    TOGETHERAI_API_KEY
-    VOLCENGINE_API_KEY
-    VOYAGE_API_KEY
-    WATSONX_API_KEY
-    WX_API_KEY
-    XAI_API_KEY
-    XINFERENCE_API_KEY
+    --8<-- "docs/data/all_models.txt"
     ```
+```
 
-    In addition, Portkey models use the `PORTKEY_API_KEY` environment variable.
+要查找对应的 API 密钥，请参考上一节内容。
 
-## Selecting a model
+## 其它的模型设置
 
-!!! note "Model names and providers."
+如需配置推理强度（reasoning effort）等参数，需编辑 [代理配置文件](../advanced/yaml_configuration.md)。
+在较新版本中，运行 `mini` 时会打印出配置文件路径（输出中显示为 “agent config”）。
 
-    We support most models using [`litellm`](https://github.com/BerriAI/litellm).
-    You can find a list of their supported models [here](https://docs.litellm.ai/docs/providers).
-    Please always include the provider in the model name, e.g., `anthropic/claude-...`.
+以下是一些示例：
 
-* **Recommended**: `mini-extra config setup` (should be run the first time you run `mini`) can set the default model for you
-* All command line interfaces allow you to set the model name with `-m` or `--model`.
-* In addition, you can set the default model with `mini-extra config set MSWEA_MODEL_NAME <model-name>`, by editing the global [config file](../advanced/global_configuration.md) (shortcut: `mini-extra config edit`), or by setting the `MSWEA_MODEL_NAME` environment variable.
-* You can also set your model in a config file (key `model_name` under `model`).
-* If you want to use local models, please check this [guide](local_models.md).
+=== "Temperature（温度）"
 
-!!! note "Popular models"
+```yaml
+`litellm` 允许通过 `model_kwargs` 键设置模型特定参数：
 
-    Here's a few examples of popular models:
+```yaml
+model:
+  model_name: "anthropic/claude-sonnet-4-5-20250929"
+  model_kwargs:
+    temperature: 0.0
+```
 
-    ```
-    anthropic/claude-sonnet-4-5-20250929
-    openai/gpt-5
-    openai/gpt-5-mini
-    gemini/gemini-2.5-pro
-    deepseek/deepseek-chat
-    ```
+注意：并非所有模型都支持 temperature 参数。
 
-    ??? note "List of all supported models"
+```
+=== "GPT-5 推理强度"
 
-        Here's a list of all model names supported by `litellm` as of Aug 29th 2025.
-        For even more recent models, check the [`model_prices_and_context_window.json` file from litellm](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json).
+```yaml
+`litellm` 允许通过 `model_kwargs` 键设置模型特定参数：
 
-        ```
-        --8<-- "docs/data/all_models.txt"
-        ```
+```yaml
+model:
+  model_name: "gpt-5-mini"
+  model_kwargs:
+    drop_params: true
+    reasoning_effort: "high"
+    verbosity: "medium"
+```
 
-To find the corresponding API key, check the previous section.
+此处 `drop_params` 用于自动忽略模型不支持的参数。
 
-## Extra model settings
-
-To configure reasoning efforts or similar settings, you need to edit the [agent config file](../advanced/yaml_configuration.md).
-In newer versions, the location of the config file is printed when you run `mini` ("agent config" in the output).
-
-Here's a few examples:
-
-=== "Temperature"
-
-    `litellm` allows to set model-specific settings with the `model_kwargs` key:
-
-    ```yaml
-    model:
-    model_name: "anthropic/claude-sonnet-4-5-20250929"
-      model_kwargs:
-        temperature: 0.0
-    ```
-
-    Note that temperature isn't supported by all models.
-
-=== "GPT-5 reasoning effort"
-
-    `litellm` allows to set model-specific settings with the `model_kwargs` key:
-
-    ```yaml
-    model:
-      model_name: "gpt-5-mini"
-      model_kwargs:
-        drop_params: true
-        reasoning_effort: "high"
-        verbosity: "medium"
-    ```
-
-    Here, `drop_params` is used to drop any parameters that are not supported by the model.
-
+```
 === "OpenRouter"
 
-    This example explicitly sets the model class to `openrouter` (see the next section for more details).
-    It also explicitly sets the providers to disable switching between them (this is useful if you need
-    very consistent cost behavior, e.g., for benchmarking, but it's not recommended if you're just interested
-    in getting low latency and good prices).
+```yaml
+此示例显式将模型类设为 `openrouter`（更多细节见下一节）。
+同时显式指定了提供商，禁用自动切换（这在需要严格一致计费行为的场景下很有用，如基准测试），
+但如果你只关心低延迟和高性价比，一般不推荐这样做。
 
-    ```yaml
-    model:
-        model_name: "moonshotai/kimi-k2-0905"
-        model_class: "openrouter"
-        model_kwargs:
-            temperature: 0.0
-            provider:
-              allow_fallbacks: false
-              only: ["Moonshot AI"]
-    ```
+```yaml
+model:
+  model_name: "moonshotai/kimi-k2-0905"
+  model_class: "openrouter"
+  model_kwargs:
+    temperature: 0.0
+    provider:
+      allow_fallbacks: false
+      only: ["Moonshot AI"]
+```
 
-=== "Local models"
+```
+=== "本地模型"
 
-    Using `litellm` with local models:
+```yaml
+通过 `litellm` 使用本地模型：
 
-    ```yaml
-    model:
-      model_name: "my-local-model"
-      model_kwargs:
-        custom_llm_provider: "openai"
-        api_base: "https://..."
-        ...
-    ```
+```yaml
+model:
+  model_name: "my-local-model"
+  model_kwargs:
+    custom_llm_provider: "openai"
+    api_base: "https://..."
+    ...
+```
 
-    See [this guide](local_models.md) for more details on local models.
-    In particular, you need to configure token costs for local models.
+有关本地模型的更多细节，请参阅 [本地模型指南](local_models.md)。
+特别注意：你需要为本地模型手动配置 token 成本。
 
-## Model classes
+```
+## 模型类别（Model Classes）
 
-We support the various models through different backends.
-By default (if you only specify the model name), we pick the best backend for you.
-This will almost always default to `litellm` (with Anthropic models being a special case as they need to have explicit cache breakpoint handling).
+我们通过不同的后端支持各类模型。  
+默认情况下（仅指定模型名称时），系统会自动为你选择最佳后端。  
+绝大多数情况下会默认使用 `litellm`（Anthropic 模型是特例，因其需要显式处理缓存断点）。
 
-However, there are a few other backends that you can use and specify with the `--model-class` flag or the
-`model.model_class` key in the agent config file (see previous section).
+不过，你也可以通过 `--model-class` 命令行参数，或在智能体配置文件中设置 `model.model_class` 键（见上一节）来指定其他后端。
 
-For example:
+例如：
 
-=== "Openrouter model"
+=== "OpenRouter 模型"
 
-    ```bash
-    mini -m "moonshotai/kimi-k2-0905" --model-class openrouter
-    ```
+```bash
+mini -m "moonshotai/kimi-k2-0905" --model-class openrouter
+```
 
-=== "Portkey model"
+=== "Portkey 模型"
 
-    ```bash
-    mini -m "claude-sonnet-4-5-20250929" --model-class portkey
-    ```
+```bash
+mini -m "claude-sonnet-4-5-20250929" --model-class portkey
+```
 
+支持的模型类别包括：
 
-* **`litellm`** ([`LitellmModel`](../reference/models/litellm.md)) - **Default and recommended**. Supports most models through [litellm](https://github.com/BerriAI/litellm). Works with OpenAI, Anthropic, Google, and many other providers.
+* **`litellm`**（[`LitellmModel`](../reference/models/litellm.md)）— **默认且推荐**。通过 [litellm](https://github.com/BerriAI/litellm) 支持绝大多数模型，包括 OpenAI、Anthropic、Google 等提供商。
+* **`anthropic`**（[`AnthropicModel`](../reference/models/anthropic.md)）— 针对 Anthropic 模型的 `LitellmModel` 封装，增加了缓存断点处理功能。如果模型名包含 "anthropic"、"claude" 等关键词且未显式指定 `model_class`，则默认使用此类。
+* **`openrouter`**（[`OpenRouterModel`](../reference/models/openrouter.md)）— 直接集成 [OpenRouter](https://openrouter.ai/) API，通过单一端点访问多种模型。
+* **`portkey`**（[`PortkeyModel`](../reference/models/portkey.md)）— 集成 [Portkey](https://portkey.ai/)，提供增强的可观测性、缓存和路由功能。注意：成本计算仍由 `litellm` 处理。
 
-* **`anthropic`** ([`AnthropicModel`](../reference/models/anthropic.md)) - Wrapper around `LitellmModel` for Anthropic models that adds cache breakpoint handling. Will be used by default if no `model_class` is specified and the model name contains "anthropic", "claude", etc.
+此外，还有几种更特殊的模型类别可供使用：
 
-* **`openrouter`** ([`OpenRouterModel`](../reference/models/openrouter.md)) - Direct integration with [OpenRouter](https://openrouter.ai/) API for accessing various models through a single endpoint.
+* **`deterministic`**（[`DeterministicModel`](../reference/models/test_models.md)）— 返回预定义响应，用于测试和开发。
+* **`miniitagent.models.extra.roulette.RouletteModel` 和 `miniitagent.models.extra.roulette.InterleavingModel`**（[`RouletteModel`](../reference/models/extra.md) 与 [`InterleavingModel`](../reference/models/extra.md)）— 每次查询时随机选择或交错使用多个已配置的模型。更多细节请参阅 [这篇博客文章](https://www.swebench.com/SWE-bench/blog/2025/08/19/mini-roulette/)。
 
-* **`portkey`** ([`PortkeyModel`](../reference/models/portkey.md)) - Integration with [Portkey](https://portkey.ai/) for accessing various models with enhanced observability, caching, and routing features. Note that this still uses `litellm` to calculate costs.
-
-On top, there's a few more exotic model classes that you can use:
-
-* **`deterministic`** ([`DeterministicModel`](../reference/models/test_models.md)) - Returns predefined responses for testing and development purposes.
-* **`minisweagent.models.extra.roulette.RouletteModel` and `minisweagent.models.extra.roulette.InterleavingModel`** ([`RouletteModel`](../reference/models/extra.md) and [`InterleavingModel`](../reference/models/extra.md)) - Randomly selects or interleaves multiple configured models for each query. See [this blog post](https://www.swebench.com/SWE-bench/blog/2025/08/19/mini-roulette/) for more details.
-
-As with the last two, you can also specify any import path to your own custom model class (even if it is not yet part of the mini-SWE-agent package).
+和最后两个例子一样，你也可以指定任意自定义模型类的导入路径（即使该类尚未包含在 mini-SWE-agent 包中）。
 
 --8<-- "docs/_footer.md"
 

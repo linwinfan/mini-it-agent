@@ -1,7 +1,7 @@
 import pytest
 
-from minisweagent.environments import get_environment_class
-from minisweagent.environments.local import LocalEnvironment
+from miniitagent.environments import get_environment_class
+from miniitagent.environments.local import LocalEnvironment
 
 
 class TestGetEnvironmentClass:

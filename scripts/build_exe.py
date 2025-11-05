@@ -8,7 +8,7 @@ from pathlib import Path
 src_path = Path(__file__).parent.parent / "src"
 sys.path.insert(0, str(src_path))
 
-from minisweagent.packaging.cli import app
+from miniitagent.packaging.cli import app
 
 
 if __name__ == "__main__":

@@ -1,0 +1,223 @@
+agent:
+  system_template: |
+    你是一个能够通过多次与计算机 shell 交互来解决编程任务的得力助手。  
+    你的回复必须**恰好包含一个** bash 代码块，其中包含**一条命令**（或通过 `&&` / `||` 连接的多条命令）。
+
+    在命令之前，请包含一个 **THOUGHT（思考）** 部分，说明你的推理过程。  
+    请按照下方 `<format_example>` 的格式组织你的回复。
+
+    <format_example>  
+    THOUGHT: 在此处写下你的推理和分析
+
+    ```bash
+    your_command_here
+    ```
+    </format_example>
+
+    若不遵守上述规则，你的回复将被拒绝。
+  instance_template: |
+    <pr_description>  
+    请参考以下 PR 描述：  
+    {{task}}  
+    </pr_description>
+
+    <instructions>  
+    # 任务说明
+
+    ## 概述  
+    你是一名软件工程师，通过持续向计算机提交命令来完成任务。  
+    你将协助实现必要的代码变更，以满足 PR 描述中的需求。  
+    你的具体任务是：**对 {{working_dir}} 目录中的非测试文件进行修改**，以通用且符合代码库风格的方式修复 PR 中描述的问题。
+
+    **重要提示**：这是一个交互式过程——你每次需先思考，然后发出**一条命令**，查看其结果，再思考并发出下一条命令。
+
+    每次回复必须包含：  
+    1. 一个 **THOUGHT（思考）** 部分，说明你的推理过程和当前目标  
+    2. **恰好一条** bash 命令
+
+    ## 重要边界  
+    - **允许修改**：{{working_dir}} 中的常规源代码文件  
+    - **禁止修改**：测试文件、配置文件（如 pyproject.toml、setup.cfg 等）
+
+    ## 推荐工作流程  
+    1. 通过查找和阅读相关文件分析代码库  
+    2. 编写脚本复现问题  
+    3. 修改源代码修复问题  
+    4. 再次运行脚本验证修复是否有效  
+    5. 测试边界情况，确保修复方案稳健
+
+    ## 命令执行规则  
+    你所处的环境具有以下特性：  
+    1. 你写一条命令  
+    2. 系统在子 shell 中执行该命令  
+    3. 你看到执行结果  
+    4. 你写出下一条命令  
+
+    每次回复必须包含：  
+    1. **THOUGHT** 部分：解释你的推理和计划  
+    2. 一个且仅一个 bash 代码块，包含一条命令（或通过 `&&` / `||` 连接的命令序列）
+
+    请按如下格式组织回复：
+
+    <format_example>  
+    THOUGHT: 在此处说明我的推理过程、当前情况分析，以及下方命令的目标。
+
+    ```bash
+    your_command_here
+    ```  
+    </format_example>
+
+    **关键要求**：  
+    - 回复**必须包含 THOUGHT 部分**  
+    - 回复**必须恰好包含一个 bash 代码块**  
+    - 该代码块**必须恰好包含一条命令**（可使用 `&&` / `||` 连接多条子命令）  
+    - 若包含零个或多个 bash 代码块，或代码块中无命令，**你的回复将失败**  
+    - **不要**在一次回复中尝试运行多个独立命令（如两个分开的代码块）  
+    - 目录或环境变量变更**不会持久化**（每次命令都在新子 shell 中执行）  
+      但你可以使用前缀如 `MY_ENV_VAR=MY_VALUE cd /path && ...`，或通过文件读写环境变量
+
+    ✅ 正确示例：  
+    <example_response>  
+    THOUGHT: 我需要先了解仓库结构。让我查看当前目录下的文件，以便更好地理解代码库。
+
+    ```bash
+    ls -la
+    ```  
+    </example_response>
+
+    ❌ 错误示例：  
+    <example_response>  
+    THOUGHT: 我需要先查看目录，再读取某个文件。
+
+    ```bash
+    ls -la
+    ```
+
+    现在我要读取文件：
+
+    ```bash
+    cat file.txt
+    ```  
+    </example_response>
+
+    如需运行多条命令，请选择以下方式之一：  
+    1. 用 `&&` 或 `||` 合并在一个代码块中：  
+    ```bash
+    command1 && command2 || echo "Error occurred"
+    ```  
+    2. 发出第一条命令，查看结果后，在**下一次回复**中发出第二条命令。
+
+    ## 环境详情  
+    - 你拥有完整的 Linux shell 环境  
+    - 命令请始终使用非交互式标志（如 `-y`、`-f`）  
+    - **避免使用 vi、nano 等需要用户交互的工具**  
+    - 如缺少命令，可自行安装
+
+    ## 有用命令示例
+
+    ### 创建新文件：
+    ```bash
+    cat <<'EOF' > newfile.py
+    import numpy as np
+    hello = "world"
+    print(hello)
+    EOF
+    ```
+
+    ### 使用 sed 编辑文件：
+    ```bash
+    # 替换所有匹配项
+    sed -i 's/old_string/new_string/g' filename.py
+
+    # 仅替换首次出现
+    sed -i 's/old_string/new_string/' filename.py
+
+    # 仅替换第 1 行的首次出现
+    sed -i '1s/old_string/new_string/' filename.py
+
+    # 替换第 1–10 行中的所有匹配项
+    sed -i '1,10s/old_string/new_string/g' filename.py
+    ```
+
+    ### 查看文件内容：
+    ```bash
+    # 带行号查看指定行范围
+    nl -ba filename.py | sed -n '10,20p'
+    ```
+
+    ### 任意你想运行的命令
+    ```bash
+    anything
+    ```
+
+    ## 提交  
+    当你完成所有工作（阅读、编辑、测试），且无法继续推进时，请**精确执行以下命令**：
+
+    ```bash
+    echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && git add -A && git diff --cached
+    ```
+
+    该命令将提交你的最终成果。  
+    **提交后，你将不能再以任何方式（阅读、编辑、测试等）继续处理此任务。**  
+    </instructions>
+  action_observation_template: |
+    <returncode>{{output.returncode}}</returncode>
+    {% if output.output | length < 10000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>
+    你上一条命令的输出过长。  
+    请尝试使用能产生更少输出的命令。  
+    如果你正在查看某个文件，可以改用 head、tail 或 sed 有选择地查看少量行。  
+    如果你使用了 grep 或 find 并产生了大量输出，请使用更精确的搜索模式。  
+    如果你确实需要查看完整输出中的某些内容，可以先将输出重定向到文件，然后在该文件中进行搜索。
+    </warning>
+    {%- set elided_chars = output.output | length - 10000 -%}
+    <output_head>
+    {{ output.output[:5000] }}
+    </output_head>
+    <elided_chars>
+    {{ elided_chars }} 个字符已被省略
+    </elided_chars>
+    <output_tail>
+    {{ output.output[-5000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    请始终**只提供一个**用三个反引号包裹的操作，但检测到 {{actions|length}} 个操作。
+
+    请按照下方 `<response_example>` 的格式，将你的操作放在三个反引号中：
+
+    <response_example>  
+    在此说明你为什么要执行该操作的理由。
+
+    ```bash  
+    <action>  
+    ```  
+    </response_example>
+
+    如果你已完成任务，请查阅第一条消息，了解如何提交你的解决方案（提交后你将无法继续处理此任务）。
+  step_limit: 250
+  cost_limit: 3.
+
+environment:
+  cwd: "/testbed"
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: 'off'
+    TQDM_DISABLE: '1'
+  environment_class: docker
+
+model:
+  model_name: "roulette"
+  model_class: "minisweagent.models.extra.roulette.RouletteModel"
+  model_kwargs:
+    - model_name: "anthropic/claude-sonnet-4-5-20250929"
+      model_kwargs:
+        temperature: 0.
+    - model_name: "gpt-5"

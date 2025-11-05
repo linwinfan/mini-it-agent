@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-from minisweagent.models.test_models import DeterministicModel
-from minisweagent.run.mini import DEFAULT_CONFIG, main
+from miniitagent.models.test_models import DeterministicModel
+from miniitagent.run.mini import DEFAULT_CONFIG, main
 
 
 def update_trajectory():

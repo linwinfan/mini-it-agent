@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from minisweagent.models.portkey_model import PortkeyModel, PortkeyModelConfig
+from miniitagent.models.portkey_model import PortkeyModel, PortkeyModelConfig
 
 
 def test_portkey_model_missing_package():
